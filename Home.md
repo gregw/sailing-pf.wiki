@@ -1,12 +1,15 @@
 The Historical Performance Factor (**HPF**) project provides an online database of elapsed times and
 Time Corrected Factors (**TCF**s) for Australian sail racing, with statistical analysis and graphical
-presentation. It is primarily for keel boats, but OTB and multihulls may also be included (accidentally
-or otherwise).
+presentation. 
+It is primarily for keel boats in the Australian fleet, but other nationalities, OTB and multihulls may 
+also be included (accidentally or otherwise).
 
 A **HPF** is a back-calculated Time Correction Factor (**TCF**) a boat would have needed, averaged across
 all its recorded racing history, to have been near equal corrected time with a hypothetical 1.000 reference
-boat.
+boat.  The algorithms use [weighted factors](Factor-Design) to propagate quality and probability through 
+the calculations. 
 
+<h2 id="not-phs">Not a PHS Handicap</h2>
 The **HPF** is not **PHS** handicaps. Whilst a **PHS** handicap can also be a
 time correction factor (**TCF**), there are significant differences including:
 
@@ -24,6 +27,7 @@ time correction factor (**TCF**), there are significant differences including:
 The **HPF** could be used as a handicap system, but not as a replacement for traditional **PHS** clup handicaps.
 It can be used to inform initial **PHS** handicap allocation.
 
+<h2 id="algorithm-overview">Algorithm Overview</h2>
 The **HPF** calculation uses any known measurement handicaps (ORC, AMS, IRC) to establish Reference Factors (**RF**s) for most boats
 and designs. Boats are assigned an **RF** based on either their own measurement handicaps or their historic median
 performance against boats already assigned an RF.  A design's **RF** is the weighted aggregation of all initial **RF**s
