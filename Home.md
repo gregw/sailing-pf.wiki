@@ -13,18 +13,18 @@ the calculations.
 The **HPF** is not **PHS** handicaps. Whilst a **PHS** handicap can also be a
 time correction factor (**TCF**), there are significant differences including:
 
-- **HPF**s are calculated for the full fleet. Races that a boat does not participate in may affect
+- **HPF**s are calculated for the full Australian fleet. Races that a boat does not participate in may affect
   the **HPF**s allocated.
 - The **HPF** is influenced by all the races a boat participates in, not just a single series or season.
 - The **HPF** is non-deterministic. It results from an optimisation process that may produce different
-  solutions for the same data, which are not guaranteeed to converge to a single solution.
+  solutions for the same data, which are not guaranteed to converge to a single solution.
 - The algorithms work on bulk data and cannot be applied week by week as a season progresses.
 - There is no punitive element, which some handicap systems have.
 - No attempt has been made to normalise the values with **PHS** handicaps allocated by clubs. The values are roughly
   normalised with IRC values.
 - It is experimental, probably wrong and subject to change.
 
-The **HPF** could be used as a handicap system, but not as a replacement for traditional **PHS** clup handicaps.
+The **HPF** could be used as a handicap system, but not as a replacement for traditional **PHS** club handicaps.
 It can be used to inform initial **PHS** handicap allocation.
 
 <h2 id="algorithm-overview">Algorithm Overview</h2>
