@@ -105,12 +105,16 @@ means, which is something other clubs and handicappers can interpret. Without th
 values would be identified only up to an arbitrary global scale factor and would be meaningless
 outside the specific fleet used to compute them.
 
-**Further reading** — technical design documents:
+##Further reading:
 
 - [Project Description](Project-Description) — data sources, standard candles, optimisation.
 - [Processing Pipeline](Processing-Pipeline) — the pipeline from data ingestion to HPF
-- [Factor Design](Factor-Design) — detailed design of the HPF optimisation algorithm
+- [Factor Design](Factor-Design) — detailed design of the **HPF** optimisation algorithm
 - [Performance Rank](Performance-Profile) — How to rate a boats performance
+- [Presentation Layer](Presentation-Layer) - How the web UI is implemented
+- [Data Sources and Formats](Data-Sources-And-Formats) and [Object Model](Object-Model-Architecture) - How the database is implemented.
+- [Error Bars](Error-Bars) - How the error bars displayed are (poorly) calculated.
+- [ID Strategy](Id-Strategy) - The strategy for creating unique IDs for boats, designs and clubs 
 
 ## Pages
 
