@@ -50,11 +50,7 @@ Measurement handicap for ORC and AMS data is taken from the corresponding offici
 values are taken from public entry pages of IRC races.  Elapsed times are also taken from the
 public results pages of clubs. There are data importers for BWPS, TopYacht and Sailsys results formats.
 No personal details (owners, skippers etc.) are loaded, nor are any PHS allocated handicaps loaded or
-considered. The **HPF** values and other analytical outputs are published under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
-
-Note also that this project is in early development and almost certainly contains errors, omissions and
-accidental inclusions in both the data loaded and the analysis performed. Feedback, comments, requests,
-and contributions are welcome via [GitHub](https://github.com/gregw/sailing-hpf).
+considered. 
 
 <h2 id="the-problem">The Problem with Elapsed-Time Analysis</h2>
 
@@ -125,6 +121,14 @@ outside the specific fleet used to compute them.
 - **Source code:** Apache License 2.0
 - **Derived data (HPF values etc.):** CC BY-SA 4.0
 - **Raw race results:** No claim — public record
+
+<h2 id="status">Status</h2>
+
+This project is in early development and almost certainly contains errors, omissions and
+accidental inclusions in both the data loaded and the analysis performed. Feedback, comments, requests,
+and contributions are welcome via [GitHub](https://github.com/gregw/sailing-hpf).  
+
+Moreover, requests to merge/exclude boats/designs are most welcome and can be made
 
 <h2 id="contacts">Contacts</h2>
 
