@@ -10,6 +10,7 @@ boat.  The algorithms use [weighted factors](Factor-Design) to propagate quality
 the calculations. 
 
 <h2 id="not-phs">Not a PHS Handicap</h2>
+
 The __HPF__ is not **PHS** handicaps. Whilst a **PHS** handicap can also be a
 time correction factor (**TCF**), there are significant differences including:
 
