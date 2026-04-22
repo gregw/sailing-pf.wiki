@@ -1,5 +1,11 @@
 # `Factor` and `WeightedInterval` — Design and Algorithms
 
+Factors are weighted values, with the weight (0.000 to 1.000) determining the quality of the value.  
+
+<img width="2173" height="1594" alt="image" src="https://github.com/user-attachments/assets/489ae2e8-9426-4f30-b917-b4c06487a129" />
+<img width="2173" height="1594" alt="image" src="https://github.com/user-attachments/assets/489ae2e8-9426-4f30-b917-b4c06487a129" />
+
+
 ## Core Types
 
 ```java
