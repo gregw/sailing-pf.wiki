@@ -118,30 +118,6 @@ outside the specific fleet used to compute them.
 - [Error Bars](Error-Bars) - How the error bars displayed are (poorly) calculated.
 - [ID Strategy](Id-Strategy) - The strategy for creating unique IDs for boats, designs and clubs 
 
-<h2 id="technology">Technology</h2>
-
-- **Backend:** Java 21, Jetty 12.1 embedded (plain Jakarta servlets — no Spring)
-- **Data store:** Jackson JSON/YAML files (file-per-entity persistence)
-- **HTTP client:** Jetty HttpClient (API calls, web scraping)
-- **HTML parsing:** JSoup (TopYacht scraping)
-- **Fuzzy matching:** Apache Commons Text (Jaro-Winkler similarity)
-- **Frontend:** Plain JavaScript, Plotly.js for interactive charts
-- **Deployment:** Cloud Run or Fly.io (scale-to-zero)
-
-The implementation and documentation for this project were largely created using AI, so
-significant human review is required.
-
-<h2 id="status">Status</h2>
-
-**Phase 1 complete.** Data ingestion (six importers: SailSys boats/races, TopYacht, ORC, AMS,
-BWPS), reference network construction (empirical conversion graph, DFS-based reference factor
-computation), and an admin webapp (data browser, analysis charts, import scheduling) are all
-operational.
-
-**Phase 2 (HPF optimisation) is not yet implemented.** The alternating least squares HPF
-optimisation described in the [Processing Pipeline](Processing-Pipeline) steps 13–19
-remains to be built.
-
 <h2 id="licence">Licence</h2>
 
 - **Source code:** Apache License 2.0
