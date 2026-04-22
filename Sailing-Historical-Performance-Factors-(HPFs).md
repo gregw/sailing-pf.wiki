@@ -1,5 +1,3 @@
-<h1 id="page-home">Sailing HPF Documentation</h1>
-
 The Historical Performance Factor (**HPF**) project provides an online database of elapsed times and
 Time Corrected Factors (**TCF**s) for Australian sail racing, with statistical analysis and graphical
 presentation. It is primarily for keel boats, but OTB and multihulls may also be included (accidentally
