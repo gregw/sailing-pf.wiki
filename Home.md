@@ -4,7 +4,7 @@ presentation.
 It is primarily for keel boats in the Australian fleet, but other nationalities, OTB and multihulls may 
 also be included (accidentally or otherwise).
 
-A __HPF__ is a back-calculated Time Correction Factor (**TCF**) a boat would have needed, averaged across
+A <b>HPF</b> is a back-calculated Time Correction Factor (**TCF**) a boat would have needed, averaged across
 all its recorded racing history, to have been near equal corrected time with a hypothetical 1.000 reference
 boat.  The algorithms use [weighted factors](Factor-Design) to propagate quality and probability through 
 the calculations. 
