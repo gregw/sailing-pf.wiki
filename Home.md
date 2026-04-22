@@ -4,13 +4,13 @@ presentation.
 It is primarily for keel boats in the Australian fleet, but other nationalities, OTB and multihulls may 
 also be included (accidentally or otherwise).
 
-A **HPF** is a back-calculated Time Correction Factor (**TCF**) a boat would have needed, averaged across
+A __HPF__ is a back-calculated Time Correction Factor (**TCF**) a boat would have needed, averaged across
 all its recorded racing history, to have been near equal corrected time with a hypothetical 1.000 reference
 boat.  The algorithms use [weighted factors](Factor-Design) to propagate quality and probability through 
 the calculations. 
 
 <h2 id="not-phs">Not a PHS Handicap</h2>
-The **HPF** is not **PHS** handicaps. Whilst a **PHS** handicap can also be a
+The __HPF__ is not **PHS** handicaps. Whilst a **PHS** handicap can also be a
 time correction factor (**TCF**), there are significant differences including:
 
 - **HPF**s are calculated for the full Australian fleet. Races that a boat does not participate in may affect
