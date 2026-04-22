@@ -20,7 +20,9 @@ time correction factor (**TCF**), there are significant differences including:
 - The **HPF** is non-deterministic. It results from an optimisation process that may produce different
   solutions for the same data, which are not guaranteed to converge to a single solution.
 - The algorithms work on bulk data and cannot be applied week by week as a season progresses.
-- There is no punitive element, which some handicap systems have.
+- There is no punitive element, which some handicap systems have. I.E. a boat can win multiple races in a row.
+- The **HPF** is skewed towards the best performances that a boat can achieve, rather than to the average or median.
+  Boats which occasionally perform better than their average are assumed to be sailing slower than they can achieve.
 - No attempt has been made to normalise the values with **PHS** handicaps allocated by clubs. The values are roughly
   normalised with IRC values.
 - It is experimental, probably wrong and subject to change.
