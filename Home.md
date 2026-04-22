@@ -9,6 +9,8 @@ all its recorded racing history, to have been near equal corrected time with a h
 boat.  The algorithms use [weighted factors](Factor-Design) to propagate quality and probability through 
 the calculations. 
 
+Watch [this video](https://youtu.be/IM8lzS-kbA8) for a rough introduction.
+
 <h2 id="not-phs">Not a PHS Handicap</h2>
 
 The __HPF__ is not **PHS** handicaps. Whilst a **PHS** handicap can also be a
