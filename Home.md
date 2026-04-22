@@ -107,7 +107,7 @@ means, which is something other clubs and handicappers can interpret. Without th
 values would be identified only up to an arbitrary global scale factor and would be meaningless
 outside the specific fleet used to compute them.
 
-##Further reading:
+<h2>Further reading:</h2>
 
 - [Project Description](Project-Description) — data sources, standard candles, optimisation.
 - [Processing Pipeline](Processing-Pipeline) — the pipeline from data ingestion to HPF
