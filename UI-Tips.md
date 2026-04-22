@@ -12,7 +12,7 @@ sequentially.
 
 Browse and inspect all entities in the database across four tabs: Boats, Designs, Clubs, and
 Races. Each tab has search, sort, and pagination. Click any row to expand the full JSON record.
-For boats, the expanded view also shows Reference Factors and HPF detail. For races, the expanded
+For boats, the expanded view also shows Reference Factors and PF detail. For races, the expanded
 view shows a division chart.
 
 The checkbox column on Boats and Designs allows selecting multiple records for a merge operation
@@ -23,7 +23,7 @@ source systems.
 
 Visualises the empirical conversion network between handicap systems (IRC, ORC, AMS) across years
 and variants. Each edge represents a linear regression computed from boats holding certificates
-in both systems. Click an edge to see the scatter plot and a conversion lookup table. The HPF
+in both systems. Click an edge to see the scatter plot and a conversion lookup table. The PF
 Run Quality panel appears here after the optimiser has run.
 
 <h3 id="page-comparison">Boat Comparison</h3>
@@ -32,7 +32,7 @@ Select one or more boats and plot their back-calculated per-race factors over ti
 chart. Useful for comparing how two or more boats have performed relative to each other historically,
 or for checking whether a boat's factor is trending.
 
-A handicap calculator is provided that uses the RF and HPF for all the compared boats to scale a
+A handicap calculator is provided that uses the RF and PF for all the compared boats to scale a
 handicap allocated to one boat to the others.
 
 <h3 id="page-design-comparison">Design Comparison</h3>
@@ -89,7 +89,7 @@ Lists all boats in the database. Boats are identified by sail number and name; b
 is guaranteed unique, two source records for the same physical boat may appear as separate rows.
 Use the merge function (checkboxes → merge) to consolidate them.
 
-The **RF** and **HPF** columns are colour-coded: green indicates high confidence (weight close
+The **RF** and **PF** columns are colour-coded: green indicates high confidence (weight close
 to 1.0), red indicates low confidence. A dash (—) means no value has been computed for this
 variant.
 
@@ -128,12 +128,12 @@ Weight reflects confidence: 1.0 = derived directly from a certificate in the tar
 = inferred via multi-hop conversion, design-level aggregation, or race co-participation propagation.
 See the colour scale: green = weight close to 1.0, red = low weight.
 
-<h4 id="col-boat-hpf">Boats › HPF</h4>
+<h4 id="col-boat-hpf">Boats › PF</h4>
 
-The Historical Performance Factor — the back-calculated handicap from the ALS optimisation
+The Performance Factor — the back-calculated handicap from the ALS optimisation
 averaged over all recorded race entries for this boat. The weight reflects the quantity and
 quality of contributing races; a boat with few races or highly variable results will have low
-HPF weight. Colour scale matches RF.
+PF weight. Colour scale matches RF.
 
 <h4 id="col-boat-profile">Boats › Overall (Performance Profile Score)</h4>
 
@@ -160,7 +160,7 @@ switch to the Races tab filtered to show only races for this boat.
 
 <h4 id="col-boat-excl">Boats › Excluded</h4>
 
-Tick to exclude this boat from all analysis, charts, and HPF calculations. Use for test entries,
+Tick to exclude this boat from all analysis, charts, and PF calculations. Use for test entries,
 ghost boats, or data errors. Excluded boats are still visible in the data browser (greyed out)
 unless "Show excluded" is unticked.
 
@@ -243,21 +243,21 @@ Total finishers across all divisions in this race.
 
 <h4 id="col-race-excl">Races › Excluded</h4>
 
-Excluded races are not used in HPF calculations. Individual races can be excluded where results
+Excluded races are not used in PF calculations. Individual races can be excluded where results
 are known to be unreliable (e.g. abandoned race, severe weather split affecting only part of the
 fleet).
 
 <h4 id="chart-division">Race Division Chart</h4>
 
 Shows the elapsed time and corrected times for each finisher in the selected division, plotted
-against their HPF on the x-axis. Three lines are shown:
+against their PF on the x-axis. Three lines are shown:
 
 - **Elapsed** — raw elapsed time. Should slope upward from left to right: faster boats (lower
-  HPF) finish in less time.
-- **HPF corrected** — elapsed divided by HPF. If the HPF is correct for this race, this line
+  PF) finish in less time.
+- **PF corrected** — elapsed divided by PF. If the PF is correct for this race, this line
   should be approximately flat (all boats equal-time).
 - **RF corrected** — elapsed divided by the Reference Factor. Shows how the certificate-based
-  correction compares to the HPF correction.
+  correction compares to the PF correction.
 
 A flat corrected-time line confirms the factor was appropriate for this race. A sloping line
 indicates the faster or slower boats systematically out- or under-performed their factor —
@@ -269,13 +269,13 @@ intervals derived from the RF weight. See [Error Bars](Error-Bars) for the math.
 <h2 id="boat-detail">Boat Detail</h2>
 
 Click any boat row to expand the detail panel. Below the JSON record, two tables are shown:
-Reference Factors and HPF Detail.
+Reference Factors and PF Detail.
 
 <h3 id="table-ref-factors">Reference Factors Table</h3>
 
 Shows the IRC-equivalent Reference Factor for each handicap variant (Spin, Non-Spin, Two-Handed),
 alongside the confidence weight and the generation (number of propagation hops from a direct
-certificate). These are the anchor values fed into the HPF optimiser.
+certificate). These are the anchor values fed into the PF optimiser.
 
 <h3 id="col-ref-variant">Reference Factors › Variant</h3>
 
@@ -314,43 +314,43 @@ Generation 1+ = race co-participation propagation, design combination, or cross-
 derivation; each step increments the generation by 1. Higher generations carry more uncertainty
 and lower weights.
 
-<h3 id="table-hpf-detail">HPF Detail Table</h3>
+<h3 id="table-hpf-detail">PF Detail Table</h3>
 
-Shows the optimised Historical Performance Factor for each variant alongside the corresponding
-Reference Factor, for easy comparison. The columns mirror the HPF summary on the Boat Comparison
+Shows the optimised Performance Factor for each variant alongside the corresponding
+Reference Factor, for easy comparison. The columns mirror the PF summary on the Boat Comparison
 page.
 
-<h3 id="col-hpf-variant">HPF Detail › Variant</h3>
+<h3 id="col-hpf-variant">PF Detail › Variant</h3>
 
-Spin, Non-Spin, or Two-Handed — matching the RF variant. HPF is computed separately for each
+Spin, Non-Spin, or Two-Handed — matching the RF variant. PF is computed separately for each
 variant using only races run under that handicap configuration.
 
-<h3 id="col-hpf-rf">HPF Detail › RF</h3>
+<h3 id="col-hpf-rf">PF Detail › RF</h3>
 
 The Reference Factor for this variant — the certificate-derived anchor value. See
 [Reference Factors › Value](#col-ref-value).
 
-<h3 id="col-hpf-value">HPF Detail › HPF</h3>
+<h3 id="col-hpf-value">PF Detail › PF</h3>
 
-The Historical Performance Factor — the back-calculated handicap from the ALS optimisation. A
+The Performance Factor — the back-calculated handicap from the ALS optimisation. A
 value close to RF means the boat's race history is consistent with its measurement certificate.
 A persistent gap may indicate the certificate is stale, the boat has been modified, or the fleet
 it races against has systematically drifted.
 
-<h3 id="col-hpf-weight">HPF Detail › HPF Weight</h3>
+<h3 id="col-hpf-weight">PF Detail › PF Weight</h3>
 
-Confidence weight for the HPF estimate, derived from the number and quality of contributing race
+Confidence weight for the PF estimate, derived from the number and quality of contributing race
 entries. More races and more consistent results yield higher weight.
 
-<h3 id="col-hpf-delta">HPF Detail › Delta</h3>
+<h3 id="col-hpf-delta">PF Detail › Delta</h3>
 
-HPF minus RF in the same units. Near zero = race history is consistent with the certificate.
-Positive delta = the boat races slower than the certificate predicts (HPF > RF). Negative delta
-= the boat races faster (HPF < RF). Large deltas on high-weight boats are worth investigating.
+PF minus RF in the same units. Near zero = race history is consistent with the certificate.
+Positive delta = the boat races slower than the certificate predicts (PF > RF). Negative delta
+= the boat races faster (PF < RF). Large deltas on high-weight boats are worth investigating.
 
-<h3 id="col-hpf-races">HPF Detail › Races</h3>
+<h3 id="col-hpf-races">PF Detail › Races</h3>
 
-Number of race division entries contributing to this HPF estimate. More races generally means
+Number of race division entries contributing to this PF estimate. More races generally means
 higher confidence, but consistency across races matters more than sheer count.
 
 <h3 id="chart-profile">Performance Profile</h3>
@@ -366,10 +366,10 @@ The five spokes, in pentagon order:
 | Spoke | What it measures | How it is scored |
 | --- | --- | --- |
 | **Frequency** | How much time the boat spends racing, and how broadly across the year | Percentile rank of a duration-weighted race count multiplied by a small year-spread bonus. Each distinct race contributes *(race duration / fleet-median duration)<sup>α</sup>*, where α ≈ 0.26 (a race twice as long counts 1.2× more). The total is then multiplied by *0.85 + 0.15 × min(months_active, 12) / 12*, so a boat racing in 1 month gets ≈ 0.86 and a boat racing every month gets 1.0. The bonus is deliberately small so duration-weighted race count remains the dominant contribution. Minimum 3 distinct races required to appear in the fleet ranking at all. |
-| **Consistency** | How tightly the residuals cluster around zero (with extra weight on fast surprises) | Percentile rank of the asymmetrically weighted mean squared residual across recent race entries (lower = better). Every race counts equally regardless of outlier status, so a boat with large residuals is correctly penalised even if those races were down-weighted in the HPF optimiser.<br><br>*Asymmetric weighting:* negative residuals (boat *faster* than its HPF predicted) are weighted 1.5× more than positive residuals (slower) of the same magnitude. A fast surprise suggests untapped potential and a genuinely inconsistent boat, whereas slow days are more often explained by gear, tactics or a single bad start.<br><br>*Discards:* similar to series scoring, a configurable number of most-divergent results are excluded before computing the mean. One additional result is dropped for every N distinct races sailed (default N = 11), so a boat with 11 recent races gets 1 discard, 22 races gets 2, and so on. This rewards boats with a long track record by forgiving occasional bad days. |
+| **Consistency** | How tightly the residuals cluster around zero (with extra weight on fast surprises) | Percentile rank of the asymmetrically weighted mean squared residual across recent race entries (lower = better). Every race counts equally regardless of outlier status, so a boat with large residuals is correctly penalised even if those races were down-weighted in the PF optimiser.<br><br>*Asymmetric weighting:* negative residuals (boat *faster* than its PF predicted) are weighted 1.5× more than positive residuals (slower) of the same magnitude. A fast surprise suggests untapped potential and a genuinely inconsistent boat, whereas slow days are more often explained by gear, tactics or a single bad start.<br><br>*Discards:* similar to series scoring, a configurable number of most-divergent results are excluded before computing the mean. One additional result is dropped for every N distinct races sailed (default N = 11), so a boat with 11 recent races gets 1 discard, 22 races gets 2, and so on. This rewards boats with a long track record by forgiving occasional bad days. |
 | **Diversity** | How broadly and how often the boat races against varied opposition | Percentile rank of a variant-weighted Σ(√encounters) score. For each distinct (opponent, variant) pair encountered in recent races, the contribution is *variant_weight × √(encounters)*, with variant weights Non-spin = 0.8, Spin = 1.0, Two-handed = 1.2 (configurable). The square root damps repeats so distinct opposition still dominates, but a boat that *frequently* races a diverse field scores higher than one with the same breadth of opposition met only once or twice. The same opponent met in two different variants counts as two pairs. |
 | **NonChaotic** | Whether large residuals occur on chaotic fleet days (excusable) or calm ones (not) | Percentile rank of the inverse-dispersion-weighted mean squared residual (lower = better). Each race's contribution is *weight × r²* with *weight = 1 / (dispersion + 0.01)* — calm days (low dispersion) penalise large residuals heavily; chaotic days (high dispersion) excuse them. So small residuals on chaotic days score best, large residuals on chaotic days score in the middle, and large residuals on calm days score worst — when the whole fleet was sailing predictably and yet this boat scattered, that's an intrinsic issue. Boats with fewer than 5 races that have dispersion data receive a score of 0. |
-| **Stability** | Whether the boat's trend is level or declining | Percentile rank of an asymmetric slope penalty from a weighted linear regression of residuals against race date. A level trend (slope ≈ 0) incurs no penalty and ranks best. An improving trend (negative slope — boat getting faster relative to the fleet) incurs half the penalty of an equivalent declining trend. A declining trend (positive slope — boat getting slower) is penalised most heavily, since it suggests the current HPF may already be stale. |
+| **Stability** | Whether the boat's trend is level or declining | Percentile rank of an asymmetric slope penalty from a weighted linear regression of residuals against race date. A level trend (slope ≈ 0) incurs no penalty and ranks best. An improving trend (negative slope — boat getting faster relative to the fleet) incurs half the penalty of an equivalent declining trend. A declining trend (positive slope — boat getting slower) is penalised most heavily, since it suggests the current PF may already be stale. |
 
 The polygon area formula normalises the area so that a perfect pentagon (all spokes = 1) gives
 an overall score of 1.0 and a degenerate case (any spoke = 0) collapses the adjacent triangles,
@@ -379,12 +379,12 @@ reducing the score.
 
 Scatter plot of per-race residuals in log space over time. The residual for one race entry is:
 
-`residual = log(elapsed × HPF) − log(T₀)`
+`residual = log(elapsed × PF) − log(T₀)`
 
 A positive value means the boat finished slower than the fitted model predicted; negative means
-faster. Points near zero indicate races where the boat performed close to its HPF. Colour
+faster. Points near zero indicate races where the boat performed close to its PF. Colour
 intensity reflects the entry weight used in the optimiser — faint points are outliers that were
-down-weighted and contribute little to the HPF estimate. A systematic trend (residuals growing
+down-weighted and contribute little to the PF estimate. A systematic trend (residuals growing
 more positive over time) may indicate the boat is slowing relative to the fleet.
 
 <h2 id="tasks">Tasks</h2>
@@ -486,15 +486,15 @@ boat IDs. These indexes are volatile (lost on server restart) and must be rebuil
 import that adds new boats or races. The task is fast (<1 second) and is typically ticked "on
 start".
 
-<h3 id="task-hpf-optimise">Task: HPF Optimise</h3>
+<h3 id="task-hpf-optimise">Task: PF Optimise</h3>
 
-Runs the Alternating Least Squares (ALS) optimisation to produce Historical Performance Factors
+Runs the Alternating Least Squares (ALS) optimisation to produce Performance Factors
 for all boats in the database. The optimisation solves jointly for:
 
-- HPF per boat — one stable value across all races in scope
+- PF per boat — one stable value across all races in scope
 - T₀ per race — the estimated reference time for each race
 
-A regularisation term (controlled by λ) pulls each boat's HPF toward its Reference Factor,
+A regularisation term (controlled by λ) pulls each boat's PF toward its Reference Factor,
 weighted by RF confidence. The outer loop recomputes entry weights from residuals (outlier
 down-weighting) and re-runs the inner ALS until weights stabilise. See
 [Processing Pipeline](Processing-Pipeline) steps 13–19 for the full mathematical
@@ -521,34 +521,34 @@ are expressed as IRC-equivalent TCF for this year. Leave blank to auto-detect fr
 recently issued IRC certificates in the database. Set explicitly when fresh IRC data has not yet
 been imported but you want to lock to the current year, or when testing with historical data.
 
-<h2 id="hpf-params">HPF Parameters</h2>
+<h2 id="hpf-params">PF Parameters</h2>
 
 These parameters control the ALS optimisation algorithm. Changes take effect on the next run of
-the *hpf-optimise* task. The HPF Run Quality panel on the Analysis page shows whether the current
+the *hpf-optimise* task. The PF Run Quality panel on the Analysis page shows whether the current
 settings achieve convergence and what fit quality results.
 
 <h3 id="config-hpf-lambda">Lambda (Regularisation)</h3>
 
-The regularisation strength λ controls how strongly each boat's HPF is pulled toward its
+The regularisation strength λ controls how strongly each boat's PF is pulled toward its
 Reference Factor. The per-boat pull is weighted by that boat's RF confidence weight, so
 well-certificated boats are anchored more tightly than those relying on propagated factors.
 
-- λ = 0 — pure race-data optimisation; HPF values float freely. Only useful if all boats have
+- λ = 0 — pure race-data optimisation; PF values float freely. Only useful if all boats have
   strong RF anchors, otherwise the solution is unidentified up to a global scale factor.
-- λ = 10 (typical default) — moderate anchor; HPF can deviate from RF but is pulled back.
-- Higher λ — stronger trust in certificates over race results. Increase if HPF values drift far
+- λ = 10 (typical default) — moderate anchor; PF can deviate from RF but is pulled back.
+- Higher λ — stronger trust in certificates over race results. Increase if PF values drift far
   from certificates for well-certificated boats.
 
 <h3 id="config-hpf-convergence">Convergence Threshold</h3>
 
 Inner loop convergence criterion. The ALS inner loop stops when the maximum change in any
-log(HPF) across a single iteration falls below this value. Default ~0.0001. Smaller = tighter
+log(PF) across a single iteration falls below this value. Default ~0.0001. Smaller = tighter
 solution but more iterations per outer cycle. Increase if inner convergence is very slow;
 decrease for maximum precision.
 
 <h3 id="config-hpf-max-inner">Max Inner Iterations</h3>
 
-Maximum number of ALS iterations (alternating T₀ solve then HPF solve) per outer reweighting
+Maximum number of ALS iterations (alternating T₀ solve then PF solve) per outer reweighting
 cycle. Increase if the quality report shows "inner loop did not converge". Typical convergence
 occurs within 20–50 iterations for well-conditioned problems.
 
@@ -644,9 +644,9 @@ A proportional bar showing the effective density of training observations near t
 Values near the centre of the training range have high weight; values at the extremes
 (extrapolations) have lower weight and should be treated with more caution.
 
-<h2 id="hpf-quality">HPF Run Quality</h2>
+<h2 id="hpf-quality">PF Run Quality</h2>
 
-Summary statistics from the most recent HPF optimisation run, displayed on the Analysis page.
+Summary statistics from the most recent PF optimisation run, displayed on the Analysis page.
 These help assess whether the current configuration is appropriate and whether the results can
 be trusted. All statistics are from the last completed run of *hpf-optimise*.
 
@@ -682,9 +682,9 @@ outlier count may indicate noisy source data or an Outlier K setting that is too
 <h3 id="hpf-quality-confidence">Confidence</h3>
 
 Median boat confidence score across all boats in the optimisation, reflecting the quantity and
-quality of race data per boat. A score near 1.0 means most boats have well-supported HPF
+quality of race data per boat. A score near 1.0 means most boats have well-supported PF
 estimates; a low median score means many boats have few races or highly variable results.
-Individual boat confidence scores are shown in the HPF Detail table.
+Individual boat confidence scores are shown in the PF Detail table.
 
 <h2 id="comparison">Boat Comparison</h2>
 
@@ -708,11 +708,11 @@ every boat currently in the comparison.
 
 <h3 id="table-hpf-calc">Handicap Calculator</h3>
 
-Enter a handicap for one boat or design; the others are automatically scaled by HPF (or RF) ratio.
+Enter a handicap for one boat or design; the others are automatically scaled by PF (or RF) ratio.
 On the Boat Comparison page, the suggested handicap for boat B given a known handicap for boat A
 is:
 
-`handicap_B = handicap_A × HPF_B / HPF_A`
+`handicap_B = handicap_A × PF_B / PF_A`
 
 On the Design Comparison page, two suggestions are shown:
 
@@ -727,7 +727,7 @@ Scatter plot comparing the corrected elapsed times of two design classes across 
 divisions — divisions where at least one boat from each class competed on the same day and
 course. Blue = Design A, amber = Design B.
 
-The x-axis is the boat's HPF (or RF if HPF is not yet available); the y-axis is corrected
+The x-axis is the boat's PF (or RF if PF is not yet available); the y-axis is corrected
 elapsed time in minutes. Two reference lines are shown:
 
 - **Best-fit line** — linear regression through the scatter.

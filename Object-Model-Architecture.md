@@ -93,7 +93,7 @@ The deterministic derived layer is computed from the raw layer by functions that
 - `BoatReferenceFactors` — spin (Factor), nonSpin (Factor), twoHanded (Factor), with generation tracking per variant
 - `Factor` — value + weight pair with static composition methods
 
-These are the **anchors** for the future HPF optimisation layer.
+These are the **anchors** for the future PF optimisation layer.
 
 ---
 
@@ -115,7 +115,7 @@ Current indexes (volatile `Map` fields in AnalysisCache):
 
 ### Layer 4: Optimised Derived — Not Yet Implemented
 
-The optimised derived layer will be produced by the HPF optimisation (pipeline Steps 13–19). It will be **non-deterministic** in the sense that its output depends on configuration (scope, λ, convergence threshold). It will never be persisted — always recomputed on demand.
+The optimised derived layer will be produced by the PF optimisation (pipeline Steps 13–19). It will be **non-deterministic** in the sense that its output depends on configuration (scope, λ, convergence threshold). It will never be persisted — always recomputed on demand.
 
 - Use **ordinary mutable classes** for working objects updated during alternating least squares iterations.
 - Use **records** for final output snapshots once optimisation converges.
@@ -135,7 +135,7 @@ The optimised derived layer will be produced by the HPF optimisation (pipeline S
 ### Persistence Layout
 
 ```
-hpf-data/                          (resolved via HPF_DATA env, ./hpf-data, or ~/.hpf-data)
+hpf-data/                          (resolved via PF_DATA env, ./hpf-data, or ~/.hpf-data)
   boats/{boatId}.json
   designs/{designId}.json
   clubs/{clubId}.json

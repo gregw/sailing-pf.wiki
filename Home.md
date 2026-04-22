@@ -1,10 +1,10 @@
-The Historical Performance Factor (**HPF**) project provides an online database of elapsed times and
+The Performance Factor (**PF**) project provides an online database of elapsed times and
 Time Corrected Factors (**TCF**s) for Australian sail racing, with statistical analysis and graphical
 presentation. 
 It is primarily for keel boats in the Australian fleet, but other nationalities, OTB and multihulls may 
 also be included (accidentally or otherwise).
 
-A **HPF** is a back-calculated Time Correction Factor (**TCF**) a boat would have needed, averaged across
+A **PF** is a back-calculated Time Correction Factor (**TCF**) a boat would have needed, averaged across
 all its recorded racing history, to have been near equal corrected time with a hypothetical 1.000 reference
 boat.  The algorithms use [weighted factors](Factor-Design) to propagate quality and probability through 
 the calculations. 
@@ -14,34 +14,34 @@ hosted at http://sailing.mortbay.org
 
 <h2 id="not-phs">Not a PHS Handicap</h2>
 
-The __HPF__ is not **PHS** handicaps. Whilst a **PHS** handicap can also be a
+The __PF__ is not **PHS** handicaps. Whilst a **PHS** handicap can also be a
 time correction factor (**TCF**), there are significant differences including:
 
-- **HPF**s are calculated for the full Australian fleet. Races that a boat does not participate in may affect
-  the **HPF**s allocated.
-- The **HPF** is influenced by all the races a boat participates in, not just a single series or season.
-- The **HPF** is non-deterministic. It results from an optimisation process that may produce different
+- **PF**s are calculated for the full Australian fleet. Races that a boat does not participate in may affect
+  the **PF**s allocated.
+- The **PF** is influenced by all the races a boat participates in, not just a single series or season.
+- The **PF** is non-deterministic. It results from an optimisation process that may produce different
   solutions for the same data, which are not guaranteed to converge to a single solution.
 - The algorithms work on bulk data and cannot be applied week by week as a season progresses.
 - There is no punitive element, which some handicap systems have. I.E. a boat can win multiple races in a row.
-- The **HPF** is skewed towards the best performances that a boat can achieve, rather than to the average or median.
+- The **PF** is skewed towards the best performances that a boat can achieve, rather than to the average or median.
   Boats which occasionally perform better than their average are assumed to be sailing slower than they can achieve.
 - No attempt has been made to normalise the values with **PHS** handicaps allocated by clubs. The values are roughly
   normalised with IRC values.
 - It is experimental, probably wrong and subject to change.
 
-The **HPF** could be used as a handicap system, but not as a replacement for traditional **PHS** club handicaps.
+The **PF** could be used as a handicap system, but not as a replacement for traditional **PHS** club handicaps.
 It can be used to inform initial **PHS** handicap allocation.
 
 <h2 id="algorithm-overview">Algorithm Overview</h2>
 
-The **HPF** calculation uses any known measurement handicaps (ORC, AMS, IRC) to establish Reference Factors (**RF**s) for most boats
+The **PF** calculation uses any known measurement handicaps (ORC, AMS, IRC) to establish Reference Factors (**RF**s) for most boats
 and designs. Boats are assigned an **RF** based on either their own measurement handicaps or their historic median
 performance against boats already assigned an RF.  A design's **RF** is the weighted aggregation of all initial **RF**s
 assigned to boats of that design. A boat's final **RF** is a weighted combination with the design **RF**.
 
 Boat **RF**s are then used to calculate a reference time (**RT**) for every race for a hypothetical 1.000 reference
-boat.  An optimisation process then allocates and refines **HPF**s for each boat by minimizing their corrected time
+boat.  An optimisation process then allocates and refines **PF**s for each boat by minimizing their corrected time
 differences with the RT of all races they finished in.
 
 The result is each boat is assigned a single number time correction factor for spinnaker,
@@ -90,31 +90,31 @@ Even if every one of those factors were stable, **sample sizes are tiny**. Most 
 fleet do perhaps 20–50 races per year, often split across multiple series with changing competition.
 A typical boat in this database may have 50–200 recorded finishes spanning several years. In the
 context of statistical inference, where each observation is contaminated by all the unknowns
-above, this is a very thin basis for a reliable estimate of anything. The HPF for a boat with
+above, this is a very thin basis for a reliable estimate of anything. The PF for a boat with
 fewer than about 20 finishes should be treated as highly tentative.
 
 The optimiser mitigates these problems — outlier down-weighting suppresses individual bad results;
 the asymmetry principle discounts apparently extraordinary fast finishes; the weighted median
 reference time reduces the influence of large-fleet outliers — but it cannot eliminate the
 underlying uncertainty. The confidence weights and per-race residual charts are the honest
-acknowledgement of this: a low-weight HPF and a wide residual scatter mean we genuinely do not
+acknowledgement of this: a low-weight PF and a wide residual scatter mean we genuinely do not
 know what this boat should be handicapped at from its history alone.
 
 **Measurement certificates help, but not primarily by providing accurate individual factors.**
 Their main value is as a *common reference*: IRC, ORC, and AMS are all widely used, and a boat's
 certificate value in any of those systems gives us a plausible starting point that is roughly
-comparable across the fleet, across clubs, and across years. By anchoring the HPF optimisation
+comparable across the fleet, across clubs, and across years. By anchoring the PF optimisation
 to certificate-derived Reference Factors, we ensure that the resulting factors are at least
-expressed in a scale similar to other systems — so an HPF of 0.950 means roughly what IRC 0.950
-means, which is something other clubs and handicappers can interpret. Without that anchor, HPF
+expressed in a scale similar to other systems — so an PF of 0.950 means roughly what IRC 0.950
+means, which is something other clubs and handicappers can interpret. Without that anchor, PF
 values would be identified only up to an arbitrary global scale factor and would be meaningless
 outside the specific fleet used to compute them.
 
 <h2>Further reading:</h2>
 
 - [Project Description](Project-Description) — data sources, standard candles, optimisation.
-- [Processing Pipeline](Processing-Pipeline) — the pipeline from data ingestion to HPF
-- [Factor Design](Factor-Design) — detailed design of the **HPF** optimisation algorithm
+- [Processing Pipeline](Processing-Pipeline) — the pipeline from data ingestion to PF
+- [Factor Design](Factor-Design) — detailed design of the **PF** optimisation algorithm
 - [Performance Rank](Performance-Profile) — How to rate a boats performance
 - [Presentation Layer](Presentation-Layer) - How the web UI is implemented
 - [Data Sources and Formats](Data-Sources-And-Formats) and [Object Model](Object-Model-Architecture) - How the database is implemented.
@@ -124,7 +124,7 @@ outside the specific fleet used to compute them.
 <h2 id="licence">Licence</h2>
 
 - **Source code:** Apache License 2.0
-- **Derived data (HPF values etc.):** CC BY-SA 4.0
+- **Derived data (PF values etc.):** CC BY-SA 4.0
 - **Raw race results:** No claim — public record
 
 <h2 id="status">Status</h2>

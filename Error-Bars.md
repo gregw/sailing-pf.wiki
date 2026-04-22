@@ -80,8 +80,8 @@ is robust to such outliers.
 ### Stage 2: ALS Residual Cross-Check (validation once optimiser is running)
 
 Once the ALS optimisation has converged, boats that hold ORC certificates and have raced
-enough to have a well-converged HPF provide a second estimate of `sigma_0`. The difference
-between their optimised HPF and their certificate-derived TCF should be small and centred
+enough to have a well-converged PF provide a second estimate of `sigma_0`. The difference
+between their optimised PF and their certificate-derived TCF should be small and centred
 near zero.
 
 **Procedure:**
@@ -89,11 +89,11 @@ near zero.
 1. Select all boats where:
    - ORC certificate weight >= 0.9 (certificate held and used in the race)
    - At least 10 races in the optimisation scope
-   - HPF confidence is above a threshold (to be defined when the optimiser is running)
+   - PF confidence is above a threshold (to be defined when the optimiser is running)
 
 2. Compute:
    ```
-   delta_i = log(HPF_i) - log(TCF_from_certificate_i)
+   delta_i = log(PF_i) - log(TCF_from_certificate_i)
    ```
 
 3. Compute `std(delta_i)` across all qualifying boats. This is the ALS-derived estimate
@@ -108,7 +108,7 @@ near zero.
 - If the ALS estimate is substantially larger (say, more than twice the ORC estimate),
   real-world racing variability dominates pure measurement uncertainty. In this case use
   the ALS-derived value, as it better reflects what a user would actually observe if they
-  checked a boat's HPF against its certificate.
+  checked a boat's PF against its certificate.
 
 - Record both estimates in the application configuration so the difference is visible and
   the choice is documented, not hidden.
@@ -187,14 +187,14 @@ or equivalently [0.862, 0.938] at 95% confidence.
 
 ---
 
-## Relationship to HPF Confidence
+## Relationship to PF Confidence
 
 The weight-derived error bars described here apply to **reference factors** -- the anchors
-fed into the ALS optimisation. The HPF output from the optimisation has its own confidence
+fed into the ALS optimisation. The PF output from the optimisation has its own confidence
 measure derived from per-race residuals (Step 19 of the processing pipeline):
 
 ```
-sigma_HPF = sqrt( sum(w_j * r_j^2) / sum(w_j) )
+sigma_PF = sqrt( sum(w_j * r_j^2) / sum(w_j) )
 ```
 
 where `r_j = log(e_ij) - log(h_i) - log(t_j)` is the residual for race j.
@@ -203,6 +203,6 @@ These two quantities are distinct and both should be displayed where relevant:
 
 - **Reference factor +/- bars** -- how well we know the boat's theoretical speed from
   certificates and propagation. Shown on the reference factor display.
-- **HPF residual sigma** -- how consistently the boat actually races relative to its HPF.
-  Shown on the HPF display. A wide residual sigma means the boat is variable race to race,
+- **PF residual sigma** -- how consistently the boat actually races relative to its PF.
+  Shown on the PF display. A wide residual sigma means the boat is variable race to race,
   regardless of how well-anchored its reference factor is.

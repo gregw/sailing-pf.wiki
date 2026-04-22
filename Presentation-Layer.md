@@ -79,8 +79,8 @@ A static single-page application (HTML + JavaScript), served as classpath resour
 - **Residual highlights** — outlier pairs shown in different colour after sigma trimming
 
 ### Chart Types (Future — requires Phase 2)
-- **Time series / scatter** — HPF estimates per boat per race within a series
-- **Box plots or violin plots** — HPF distribution per boat or per design across a season
+- **Time series / scatter** — PF estimates per boat per race within a series
+- **Box plots or violin plots** — PF distribution per boat or per design across a season
 - **Comparison overlays** — two or more boats or designs on the same axes
 
 ---

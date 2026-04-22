@@ -2,7 +2,7 @@
 
 ## Overview
 
-This document describes the full processing pipeline for the Australian Yacht Racing Elapsed Time Database. The pipeline is divided into two phases: **Data Preparation and Reference Network Construction** (steps 1–13) and **HPF Calculation** (steps 14–20).
+This document describes the full processing pipeline for the Australian Yacht Racing Elapsed Time Database. The pipeline is divided into two phases: **Data Preparation and Reference Network Construction** (steps 1–13) and **PF Calculation** (steps 14–20).
 
 ---
 
@@ -217,7 +217,7 @@ combination and therefore never had the cert-based cross-variant pass applied to
 
 ---
 
-## Phase 2: HPF Calculation (Steps 14–20)
+## Phase 2: PF Calculation (Steps 14–20)
 
 ### Step 14: Compute Initial Reference Time per Race
 
@@ -227,7 +227,7 @@ For each race, for each boat entry, compute a **factor-corrected elapsed time**:
 correctedTime = elapsedTime / referenceFactor
 ```
 
-Take the **weighted median** of these values across all boats in the race, weighted by each boat's reference factor weight. This is the initial **reference time** T₀ for the race — the estimated elapsed time a 1.000 HPF boat would have taken to complete the course.
+Take the **weighted median** of these values across all boats in the race, weighted by each boat's reference factor weight. This is the initial **reference time** T₀ for the race — the estimated elapsed time a 1.000 PF boat would have taken to complete the course.
 
 Use weighted median rather than mean because elapsed time distributions are right-skewed — slow outliers due to gear failure, bad wind holes or tactical errors are common and should not distort the baseline.
 
@@ -235,18 +235,18 @@ Record the **weighted IQR** of the corrected times as a first-pass measure of ra
 
 ---
 
-### Step 15: Compute Initial Per-Boat HPF Estimates
+### Step 15: Compute Initial Per-Boat PF Estimates
 
-For each race entry, compute the boat's initial HPF estimate for that race:
+For each race entry, compute the boat's initial PF estimate for that race:
 
 ```
-HPF_race = T₀ / elapsedTime
+PF_race = T₀ / elapsedTime
 ```
 
 This is the handicap the boat would have needed to equal the median corrected time in that race. Aggregate across all races for a boat using a **weighted mean in log space**:
 
 ```
-log(HPF_boat) = Σ( w_r × log(HPF_race) ) / Σ(w_r)
+log(PF_boat) = Σ( w_r × log(PF_race) ) / Σ(w_r)
 ```
 
 Where w_r is the race's aggregate reference weight — the sum of reference factor weights of all boats in that race. Working in log space ensures that being 10% fast and 10% slow are treated symmetrically, which is the correct prior before asymmetric weighting is applied in Step 16.
@@ -272,36 +272,36 @@ For each boat entry within a race, compute an **entry weight** based on:
 
 The two unknowns are:
 
-- **HPF** for each boat — one value per boat, stable across all races in the optimisation scope
+- **PF** for each boat — one value per boat, stable across all races in the optimisation scope
 - **T** for each race — one reference time per race
 
 The objective is to minimise across all entries in scope:
 
 ```
-Σ w_entry × ( log(elapsedTime) + log(HPF_boat) - log(T_race) )²
+Σ w_entry × ( log(elapsedTime) + log(PF_boat) - log(T_race) )²
 ```
 
-plus a **regularisation term** pulling each boat's HPF toward its reference factor:
+plus a **regularisation term** pulling each boat's PF toward its reference factor:
 
 ```
-+ λ × referenceFactor_weight × ( log(HPF_boat) - log(referenceFactor) )²
++ λ × referenceFactor_weight × ( log(PF_boat) - log(referenceFactor) )²
 ```
 
 λ is a global tuning parameter controlling the overall strength of the anchor. The per-boat pull is modulated by each boat's individual reference factor weight — boats with high weight stay close to their reference factor value; boats with low weight float more freely toward what the race data suggests.
 
 **Alternating steps:**
 
-- **A — Fix HPF, solve for T per race:** Each T_race has a closed-form weighted mean solution:
+- **A — Fix PF, solve for T per race:** Each T_race has a closed-form weighted mean solution:
   ```
-  log(T_race) = Σ( w_entry × (log(elapsedTime) + log(HPF_boat)) ) / Σ(w_entry)
+  log(T_race) = Σ( w_entry × (log(elapsedTime) + log(PF_boat)) ) / Σ(w_entry)
   ```
-- **B — Fix T, solve for HPF per boat:** Each HPF_boat has a closed-form solution combining the race evidence with the regularisation pull:
+- **B — Fix T, solve for PF per boat:** Each PF_boat has a closed-form solution combining the race evidence with the regularisation pull:
   ```
-  log(HPF_boat) = [ Σ( w_entry × (log(T_race) - log(elapsedTime)) ) + λ × referenceFactor_weight × log(referenceFactor) ]
+  log(PF_boat) = [ Σ( w_entry × (log(T_race) - log(elapsedTime)) ) + λ × referenceFactor_weight × log(referenceFactor) ]
                   / [ Σ(w_entry) + λ × referenceFactor_weight ]
   ```
 
-Iterate A and B until convergence — defined as the maximum change in any HPF value across an iteration falling below a threshold (e.g. 0.0001).
+Iterate A and B until convergence — defined as the maximum change in any PF value across an iteration falling below a threshold (e.g. 0.0001).
 
 ---
 
@@ -310,7 +310,7 @@ Iterate A and B until convergence — defined as the maximum change in any HPF v
 After convergence of Step 17, recompute entry weights using the residuals from the fitted model:
 
 ```
-residual = log(elapsedTime) + log(HPF_boat) - log(T_race)
+residual = log(elapsedTime) + log(PF_boat) - log(T_race)
 ```
 
 A positive residual means the boat was slower than expected; a negative residual means it was faster. Re-apply the asymmetry principle: large positive residuals are down-weighted moderately; large negative residuals are down-weighted more aggressively.
@@ -325,9 +325,9 @@ Return to Step 17 with the updated weights and re-run to convergence. Repeat unt
 
 The optimisation can be run at several scopes, from narrowest to broadest:
 
-- **Single race** — useful for inspection and debugging; T is fixed, only HPF values float
-- **Single series** — the natural unit for initial handicap allocation; T floats per race, HPF per boat is shared across all races in the series
-- **Single club** — all series at a club within a season; boats appearing in multiple series receive a consistent HPF across them
+- **Single race** — useful for inspection and debugging; T is fixed, only PF values float
+- **Single series** — the natural unit for initial handicap allocation; T floats per race, PF per boat is shared across all races in the series
+- **Single club** — all series at a club within a season; boats appearing in multiple series receive a consistent PF across them
 - **Full fleet** — all clubs and series in the database; maximises the data available for each boat, with the regularisation term preventing drift between disconnected sub-graphs
 
 The regularisation term is essential for full-fleet scope: without it, the solution is only identified up to a global scale factor and sub-graphs with no cross-club boats can drift arbitrarily.
@@ -338,9 +338,9 @@ The regularisation term is essential for full-fleet scope: without it, the solut
 
 For each boat in the optimisation scope, emit:
 
-- **HPF** — the Historical Performance Factor: the back-calculated handicap the boat would have needed to be equal-time with a 1.000 reference boat, averaged across its racing history in scope
-- **HPF confidence** — derived from the total weighted race count and consistency of results across races
-- **HPF vs reference factor delta** — how far the optimised HPF drifted from the reference factor anchor; large deltas on boats with high reference factor weight warrant investigation
+- **PF** — the Performance Factor: the back-calculated handicap the boat would have needed to be equal-time with a 1.000 reference boat, averaged across its racing history in scope
+- **PF confidence** — derived from the total weighted race count and consistency of results across races
+- **PF vs reference factor delta** — how far the optimised PF drifted from the reference factor anchor; large deltas on boats with high reference factor weight warrant investigation
 - **Per-race residuals** — the deviation of each race result from the fitted model, for visualisation of boat consistency over time
 
-HPF is explicitly a **historical performance measure**, not a future handicap allocation. It is intended to inform the allocation of initial handicaps at season start or when a new boat joins a series, and is not a replacement for the way individual clubs age or adjust handicaps between races.
+PF is explicitly a **historical performance measure**, not a future handicap allocation. It is intended to inform the allocation of initial handicaps at season start or when a new boat joins a series, and is not a replacement for the way individual clubs age or adjust handicaps between races.

@@ -56,7 +56,7 @@ because independent uncertainties compound.
 ### `aggregate(Factor[] factors) → Factor`
 
 Combines multiple **independent estimates of the same quantity** — for example, a boat's
-HPF estimated from 8 different races, or certificate-based factors from multiple
+PF estimated from 8 different races, or certificate-based factors from multiple
 conversion paths. This is the primary combiner: it accumulates evidence (more agreeing
 observations increase confidence) while penalising disagreement.
 
@@ -132,4 +132,4 @@ combined weight).
 
 - The expected value range for `Factor.value` is (0, ~2.0], open-ended on the upper side.
   Slower boats have values above 1.0; faster boats below 1.0. The value 1.000 represents
-  the hypothetical reference boat against which all HPF calculations are anchored.
+  the hypothetical reference boat against which all PF calculations are anchored.

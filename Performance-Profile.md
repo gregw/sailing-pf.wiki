@@ -2,12 +2,12 @@
 
 ## Overview
 
-In addition to the HPF value itself, the HPF analysis produces enough information to
+In addition to the PF value itself, the PF analysis produces enough information to
 characterise *how* a boat is being sailed, not just how fast it is. This is captured
 as a **Performance Profile** — a set of five measures derived from the per-race residuals
-produced by the HPF optimisation, presented as a radar (pentagon) chart.
+produced by the PF optimisation, presented as a radar (pentagon) chart.
 
-The profile is a companion to the HPF value, not a replacement for it. HPF answers
+The profile is a companion to the PF value, not a replacement for it. PF answers
 "how fast is this boat on average". The performance profile answers "how actively, reliably,
 and consistently is this boat sailed relative to that average".
 
@@ -16,13 +16,13 @@ and consistently is this boat sailed relative to that average".
 ## Residuals
 
 All profile measures are derived from the per-race log-residuals computed by
-the HPF optimisation:
+the PF optimisation:
 
 ```
-residual_i = log(elapsedTime_i × HPF_boat) − log(T_race_i)
+residual_i = log(elapsedTime_i × PF_boat) − log(T_race_i)
 ```
 
-A negative residual means the boat was faster than its HPF predicts in that race.
+A negative residual means the boat was faster than its PF predicts in that race.
 A positive residual means it was slower.
 
 ---
@@ -67,22 +67,22 @@ small year-spread bonus.
 **Interpretation:** a high frequency score means the boat is an active participant in
 the fleet over the whole year, not just a short season. This spoke is included because a
 boat with rich, well-spread race data is more useful to handicappers than an occasionally-
-or seasonally-racing boat with the same HPF. It is not a measure of sailing quality, but
+or seasonally-racing boat with the same PF. It is not a measure of sailing quality, but
 it does underpin the reliability of the other spokes.
 
 ---
 
 ### 2. Consistency
 
-**What it measures:** how tightly the boat's results cluster around its HPF, with extra
+**What it measures:** how tightly the boat's results cluster around its PF, with extra
 weight on "fast" surprises that hint at untapped potential.
 
 **Derivation:** percentile rank of the *asymmetrically weighted* mean squared residual
 across recent race entries (lower = better = higher percentile). Every race counts equally
-regardless of whether it was down-weighted in the HPF optimiser, so a boat with occasional
+regardless of whether it was down-weighted in the PF optimiser, so a boat with occasional
 large residuals is correctly penalised.
 
-**Asymmetric weighting:** negative residuals (boat *faster* than its HPF predicted) are
+**Asymmetric weighting:** negative residuals (boat *faster* than its PF predicted) are
 weighted **1.5×** more than positive residuals (slower) of the same magnitude:
 
 ```
@@ -90,7 +90,7 @@ contribution = r²    if r ≥ 0   (slow surprise)
              = 1.5×r² if r < 0   (fast surprise)
 ```
 
-A fast surprise suggests the boat has more potential than its current HPF reflects —
+A fast surprise suggests the boat has more potential than its current PF reflects —
 likely a sign of a genuinely inconsistent boat, where a single big result distorts the
 average. A slow surprise is more easily explained by a bad start, a gear failure, or a
 tactical error and is therefore weighted less harshly.
@@ -104,7 +104,7 @@ This rewards boats with long track records by forgiving occasional bad days.
 race after race, *and* does not occasionally surprise the fleet with unexpectedly fast
 times. This reflects stable crew, preparation, and boat reliability. It does not by
 itself say whether those results are fast or slow — that relationship is captured by
-the HPF value itself.
+the PF value itself.
 
 ---
 
@@ -137,9 +137,9 @@ For example, with default weights, ten spinnaker encounters against five distinc
 opponents (5 × √10 ≈ 15.8) outscores one spinnaker encounter against the same five
 opponents (5 × √1 = 5).
 
-**Interpretation:** a high diversity score means the boat's HPF is grounded in
+**Interpretation:** a high diversity score means the boat's PF is grounded in
 *repeated* competitive exposure to a varied field — multiple fleets, different course
-types, different race lengths, often. This makes the HPF more reliable as a cross-context
+types, different race lengths, often. This makes the PF more reliable as a cross-context
 descriptor of performance.
 
 ---
@@ -191,12 +191,12 @@ regression of residuals against race date. The penalty is:
 - **Improving trend** (negative slope — boat getting faster relative to the fleet):
   half the penalty of an equivalent declining trend
 - **Declining trend** (positive slope — boat getting slower): penalised most heavily,
-  as this suggests the current HPF may already be stale
+  as this suggests the current PF may already be stale
 
-**Interpretation:** a high stability score means the boat's relationship to its HPF is
+**Interpretation:** a high stability score means the boat's relationship to its PF is
 settled over the analysis horizon. A low score means the boat is in transition — new
 crew, new sails, ageing hull, or ownership change. An improving trend is scored
-leniently because a boat getting faster is usually good news; the HPF will self-correct
+leniently because a boat getting faster is usually good news; the PF will self-correct
 as more data accumulates.
 
 ---
@@ -261,9 +261,9 @@ legend.
 
 ### Series View Integration
 
-The performance profile naturally extends the series view (HPF per boat per race).
-A small radar thumbnail alongside each boat's HPF row gives the handicapper an
-immediate read on whether the HPF is backed by consistent, reliable evidence or is
+The performance profile naturally extends the series view (PF per boat per race).
+A small radar thumbnail alongside each boat's PF row gives the handicapper an
+immediate read on whether the PF is backed by consistent, reliable evidence or is
 a noisy estimate from a variable or infrequently-racing boat.
 
 ---
@@ -271,7 +271,7 @@ a noisy estimate from a variable or infrequently-racing boat.
 ## Implementation Notes
 
 - All profile calculations are **derived layer** — pure functions of the per-race
-  residuals and race dispersion metrics already produced by the HPF optimisation.
+  residuals and race dispersion metrics already produced by the PF optimisation.
   They belong in a `PerformanceProfileBuilder` service class, not in the optimisation
   layer.
 - The `BoatHpf` record (final output of the optimisation) already carries per-race
