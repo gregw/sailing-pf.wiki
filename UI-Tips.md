@@ -187,9 +187,13 @@ Design-level IRC-equivalent RF aggregated across all certificated boats of this 
 [Boats › RF](#col-boat-rf) for weight interpretation. A design RF is only as reliable as the
 certificate data available for boats of this class.
 
-<h4 id="col-design-makers">Designs › Makers</h4>
+<h4 id="ignored-design">Designs › Ignored</h4>
 
-The yacht designer or manufacturer associated with this design, as recorded in the makers catalogue.
+The design is a nonsense one (e.g. "yacht" or "d1") and is treated as if there was no design.
+
+<h4 id="custom-design">Designs › Ignored</h4>
+
+The design includes a "custom" or "modified" in the name, so no attempt is made to assign a design RF.
 
 <h4 id="col-design-boats">Designs › Boats</h4>
 
