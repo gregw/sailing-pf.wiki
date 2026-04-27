@@ -144,7 +144,7 @@ descriptor of performance.
 
 ---
 
-### 4. NonChaotic
+### 4. Chaotic
 
 **What it measures:** whether large performance variations occur on chaotic fleet days
 (excusable) or on calm fleet days (intrinsic boat/crew issues).
@@ -173,7 +173,7 @@ the fleet was sailing predictably.
 
 Boats with fewer than 5 races that have dispersion data receive a score of 0.
 
-**Interpretation:** a high NonChaotic score does not mean the boat is fast; it means
+**Interpretation:** a high Chaotic score does not mean the boat is fast; it means
 that when the boat underperforms, there is usually a fleet-wide reason. Combined with
 high Consistency this is the ideal — the boat is reliable, and its rare off days happen
 in universally difficult races.
@@ -207,7 +207,7 @@ Spokes are arranged on the pentagon to place conceptually unrelated measures adj
 to each other, which prevents correlated measures from inflating the visible area:
 
 ```
-Frequency — Consistency — Diversity — NonChaotic — Stability
+Frequency — Consistency — Diversity — Chaotic — Stability
 ```
 
 (Pentagon, equally spaced at 72°.)
@@ -240,7 +240,7 @@ primary insight; the number is a convenience summary for sorting and comparison.
 A boat must have at least **3 distinct races** in the last 12 months to appear in the
 fleet ranking at all. Below this threshold no spoke scores are shown.
 
-The NonChaotic spoke additionally requires **5 races with dispersion data** (boat
+The Chaotic spoke additionally requires **5 races with dispersion data** (boat
 residual paired with the fleet's race-day dispersion); below this it scores 0.
 
 ---
