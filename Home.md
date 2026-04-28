@@ -9,8 +9,10 @@ all its recorded racing history, to have been near equal corrected time with a h
 boat.  The algorithms use [weighted factors](Factor-Design) to propagate quality and probability through 
 the calculations. 
 
-Watch [this video](https://youtu.be/bki0gYEXs98) for a rough introduction to the project that is currently 
-hosted at [sailing.mortbay.org](http://sailing.mortbay.org) and developed at [github](https://github.com/gregw/sailing-pf).
+Watch [this rushed video](https://www.youtube.com/watch?v=uNOqUZqEEyo) for a quick introduction 
+and [this video](https://youtu.be/bki0gYEXs98) for some rough detail about the project that is 
+currently hosted at [sailing.mortbay.org](http://sailing.mortbay.org) 
+and developed at [github](https://github.com/gregw/sailing-pf).
 
 <h2 id="not-phs">Not a PHS Handicap</h2>
 
