@@ -1,397 +1,28 @@
-## Pages
+<h2 id="page-home">Home</h2>
 
-<h3 id="page-tasks">Tasks Page</h3>
+**PF: Performance Factor database for Australian yacht racing.** Imports race results
+and certificates from SailSys, TopYacht, BWPS, ORC and AMS, optimises a back-calculated
+Performance Factor per boat, and exposes the data via a set of pages reached from the
+top navigation:
+
+- **Tasks** — controls data import and processing, including scheduling and PF tuning.
+- **Analysis** — empirical handicap conversion network and PF optimisation quality.
+- **Clubs** — sailing clubs from which race data has been imported.
+- **Boats** — *Browse* the boat list, or *Compare* boats with a back-calculated factor chart.
+- **Designs** — *Browse* the design list, or *Compare* designs across shared races.
+- **Series** — named race series with date range and race count.
+- **Races** — individual race results, with a per-division chart on each row.
+
+See [Project Description](Project-Description) for goals and architecture, and
+[Processing Pipeline](Processing-Pipeline) for the end-to-end pipeline.
+
+<h2 id="page-tasks">Tasks</h2>
 
 Controls data import and processing. Tasks are listed in the order they run during a scheduled
 run, which matters: *analysis* requires races to be imported first; *reference-factors* requires
 analysis; *hpf-optimise* requires reference factors. Any task can also be run individually on
 demand. Scheduling is configured by day-of-week and time-of-day, and runs all "in schedule" tasks
 sequentially.
-
-<h3 id="page-data">Data Browser</h3>
-
-Browse and inspect all entities in the database across four tabs: Boats, Designs, Clubs, and
-Races. Each tab has search, sort, and pagination. Click any row to expand the full JSON record.
-For boats, the expanded view also shows Reference Factors and PF detail. For races, the expanded
-view shows a division chart.
-
-The checkbox column on Boats and Designs allows selecting multiple records for a merge operation
-— useful for consolidating duplicate entries created by name or sail-number variations across
-source systems.
-
-<h3 id="page-analysis">Handicap Analysis</h3>
-
-Visualises the empirical conversion network between handicap systems (IRC, ORC, AMS) across years
-and variants. Each edge represents a linear regression computed from boats holding certificates
-in both systems. Click an edge to see the scatter plot and a conversion lookup table. The PF
-Run Quality panel appears here after the optimiser has run.
-
-<h3 id="page-comparison">Boat Comparison</h3>
-
-Select one or more boats and plot their back-calculated per-race factors over time on a single
-chart. Useful for comparing how two or more boats have performed relative to each other historically,
-or for checking whether a boat's factor is trending.
-
-A handicap calculator is provided that uses the RF and PF for all the compared boats to scale a
-handicap allocated to one boat to the others.
-
-<h3 id="page-design-comparison">Design Comparison</h3>
-
-Select two design classes and compare their corrected elapsed times across shared race divisions.
-Each shared division provides a direct A-vs-B comparison under identical conditions. A best-fit
-line close to the RF-ratio reference line indicates good agreement between the theoretical
-conversion (from certificates) and the empirical result.
-
-A handicap calculator provides both RF-ratio and best-fit-based handicap conversion from one
-design to the other.
-
-<h2 id="data-browser">Data Browser</h2>
-
-<h3 id="table-clubs">Clubs Table</h3>
-
-Sailing clubs from which data has been imported. The club ID is the club's website domain, chosen
-because it is stable and unique. Click the race count to filter the Races tab to that club's races.
-
-<h4 id="col-club-id">Clubs › ID</h4>
-
-Website domain (e.g. `myc.com.au`, `cyca.com.au`). Used as the stable identifier and as the
-prefix in race IDs.
-
-<h4 id="col-club-short">Clubs › Short Name</h4>
-
-Abbreviation used in result headers and source data (e.g. MYC, CYCA, RBYC).
-
-<h4 id="col-club-name">Clubs › Full Name</h4>
-
-The club's full official name.
-
-<h4 id="col-club-state">Clubs › State</h4>
-
-Australian state or territory: NSW, VIC, QLD, WA, SA, ACT, TAS, or NT.
-
-<h4 id="col-club-boats">Clubs › Boats</h4>
-
-Number of boats in the database whose home club is this club. Click to filter the Boats tab to
-show only those boats.
-
-<h4 id="col-club-races">Clubs › Races</h4>
-
-Total races imported from this club. Click to filter the Races tab.
-
-<h4 id="col-club-excl">Clubs › Excluded</h4>
-
-Excluded clubs are hidden from analysis. Individual races from an excluded club can still be
-included if explicitly unexcluded.
-
-<h3 id="table-boats">Boats Table</h3>
-
-Lists all boats in the database. Boats are identified by sail number and name; because neither
-is guaranteed unique, two source records for the same physical boat may appear as separate rows.
-Use the merge function (checkboxes → merge) to consolidate them.
-
-The **RF** and **PF** columns are colour-coded: green indicates high confidence (weight close
-to 1.0), red indicates low confidence. A dash (—) means no value has been computed for this
-variant.
-
-<h4 id="col-boat-id">Boats › ID</h4>
-
-A unique stable identifier constructed from the normalised sail number, boat name, and design ID.
-The format is `sailnum-name-designid` (e.g. `AUS1234-raging-tp52`). IDs are never derived from
-SailSys or TopYacht internal IDs, which are stored only in alias tables for ingestion purposes.
-
-<h4 id="col-boat-sail">Boats › Sail Number</h4>
-
-The sail number as recorded in the primary source. Country prefixes (e.g. AUS, GBR) are preserved.
-Sail numbers are not unique — different boats may share the same number, and the same boat may
-have its number recorded differently across sources.
-
-<h4 id="col-boat-name">Boats › Name</h4>
-
-Boat name from the primary source. Aliases and name variations are reconciled during import using
-configurable fuzzy-matching; the canonical name shown here is whichever was first recorded or
-promoted by an admin merge.
-
-<h4 id="col-boat-design">Boats › Design</h4>
-
-The design (class) ID linking this boat to a Design record. Derived from the ORC `Class` field
-where available, or from the SailSys `make`/`model` fields otherwise. Click to see the associated
-design record in the Designs tab.
-
-<h4 id="col-boat-rf">Boats › Reference Factor (RF)</h4>
-
-The IRC-equivalent handicap derived from this boat's measurement certificates (IRC, ORC, AMS)
-via the conversion network. Three variants are computed independently: spinnaker (spin),
-non-spinnaker (NS), and two-handed. The value shown in the table is the spin variant; the full
-breakdown is in the boat detail panel.
-
-Weight reflects confidence: 1.0 = derived directly from a certificate in the target year; lower
-= inferred via multi-hop conversion, design-level aggregation, or race co-participation propagation.
-See the colour scale: green = weight close to 1.0, red = low weight.
-
-<h4 id="col-boat-hpf">Boats › PF</h4>
-
-The Performance Factor — the back-calculated handicap from the ALS optimisation
-averaged over all recorded race entries for this boat. The weight reflects the quantity and
-quality of contributing races; a boat with few races or highly variable results will have low
-PF weight. Colour scale matches RF.
-
-<h4 id="col-boat-profile">Boats › Overall (Performance Profile Score)</h4>
-
-The normalised area of the performance profile pentagon — a single number in [0, 1] summarising
-how the boat compares to the active fleet across five dimensions over the last 12 months. A
-score of 1.0 would mean the boat ranks first in the fleet on every spoke simultaneously; 0.0
-means last on every spoke. In practice most boats sit between 0.1 and 0.5. Click the boat row
-to see the full pentagon chart and per-spoke details. See [Performance Profile](#chart-profile)
-for spoke definitions.
-
-Only boats with at least 3 distinct races in the last 12 months receive a profile score. Boats
-with fewer races are excluded from the ranking pool entirely, so the score reflects only the
-regularly active fleet.
-
-<h4 id="col-boat-club">Boats › Club</h4>
-
-The home club identifier (website domain). A boat may be associated with multiple clubs across
-different source systems; the value shown is the primary club from the most authoritative source.
-
-<h4 id="col-boat-finishes">Boats › Finishes</h4>
-
-Total race finishes recorded in the database across all clubs and series. Click the number to
-switch to the Races tab filtered to show only races for this boat.
-
-<h4 id="col-boat-excl">Boats › Excluded</h4>
-
-Tick to exclude this boat from all analysis, charts, and PF calculations. Use for test entries,
-ghost boats, or data errors. Excluded boats are still visible in the data browser (greyed out)
-unless "Show excluded" is unticked.
-
-<h3 id="table-designs">Designs Table</h3>
-
-Groups boats by design class. The design-level RF is a weighted aggregate of individual boat RFs,
-with a 0.85 design-level discount applied to reflect the additional uncertainty of inferring
-performance from class-level rather than individual boat certificates. Design-level factors are
-used as fallback anchors for boats in the same class that lack individual certificates.
-
-<h4 id="col-design-id">Designs › ID</h4>
-
-Normalised design name used as the primary key (e.g. `j24`, `farr40`). Derived from the ORC
-`Class` field where available. Normalisation strips spaces, punctuation, and case differences.
-
-<h4 id="col-design-name">Designs › Canonical Name</h4>
-
-The design name used in all reports and charts — typically the ORC class name or the most common
-name found across source systems.
-
-<h4 id="col-design-rf">Designs › Reference Factor (RF)</h4>
-
-Design-level IRC-equivalent RF aggregated across all certificated boats of this class. See
-[Boats › RF](#col-boat-rf) for weight interpretation. A design RF is only as reliable as the
-certificate data available for boats of this class.
-
-<h4 id="ignored-design">Designs › Ignored</h4>
-
-The design is a nonsense one (e.g. "yacht" or "d1") and is treated as if there was no design.
-
-<h4 id="custom-design">Designs › Ignored</h4>
-
-The design includes a "custom" or "modified" in the name, so no attempt is made to assign a design RF.
-
-<h4 id="col-design-boats">Designs › Boats</h4>
-
-Number of boats of this design in the database. Click to filter the Boats tab to show only boats
-of this class.
-
-<h4 id="col-design-excl">Designs › Excluded</h4>
-
-Excluded designs are hidden from analysis and charts. All boats of an excluded design are
-effectively excluded as well, unless individually overridden.
-
-<h3 id="table-series">Series Table</h3>
-
-Individual race series imported from SailSys, TopYacht, and BWPS. A single series may have
-multiple races.
-
-<h3 id="table-races">Races Table</h3>
-
-Individual race results imported from SailSys, TopYacht, and BWPS. A single race may have
-multiple divisions (different handicap systems or fleet splits for the same start). Click a race
-row to see the full JSON record and the division chart.
-
-<h4 id="col-race-id">Races › ID</h4>
-
-Unique race identifier: `clubDomain–date–nnnn` (e.g. `myc.com.au-2024-11-06-0001`). The
-four-digit suffix distinguishes multiple races at the same club on the same date. IDs are never
-reused and are independent of source system internal IDs.
-
-<h4 id="col-race-club">Races › Club</h4>
-
-The club that ran this race. Click to filter the Races tab by this club.
-
-<h4 id="col-race-date">Races › Date</h4>
-
-Race date in ISO format (YYYY-MM-DD).
-
-<h4 id="col-race-series">Races › Series</h4>
-
-The series this race belongs to (e.g. Wednesday Night Racing, Autumn Series). Click to filter the
-Races tab to all races in this series — useful for browsing a season's results or navigating
-prev/next within a series.
-
-<h4 id="col-race-name">Races › Race Name</h4>
-
-The race name or number within its series as recorded in the source system (e.g. "Race 3",
-"November 6").
-
-<h4 id="col-race-finishers">Races › Finishers</h4>
-
-Total finishers across all divisions in this race.
-
-<h4 id="col-race-excl">Races › Excluded</h4>
-
-Excluded races are not used in PF calculations. Individual races can be excluded where results
-are known to be unreliable (e.g. abandoned race, severe weather split affecting only part of the
-fleet).
-
-<h4 id="chart-division">Race Division Chart</h4>
-
-Shows the elapsed time and corrected times for each finisher in the selected division, plotted
-against their PF on the x-axis. Three lines are shown:
-
-- **Elapsed** — raw elapsed time. Should slope upward from left to right: faster boats (lower
-  PF) finish in less time.
-- **PF corrected** — elapsed divided by PF. If the PF is correct for this race, this line
-  should be approximately flat (all boats equal-time).
-- **RF corrected** — elapsed divided by the Reference Factor. Shows how the certificate-based
-  correction compares to the PF correction.
-
-A flat corrected-time line confirms the factor was appropriate for this race. A sloping line
-indicates the faster or slower boats systematically out- or under-performed their factor —
-possibly due to conditions favouring one end of the fleet, or an outlier performance.
-
-Error bars on the corrected lines (enable with the "Error bars" checkbox) show ±95% confidence
-intervals derived from the RF weight. See [Error Bars](Error-Bars) for the math.
-
-<h2 id="boat-detail">Boat Detail</h2>
-
-Click any boat row to expand the detail panel. Below the JSON record, two tables are shown:
-Reference Factors and PF Detail.
-
-<h3 id="table-ref-factors">Reference Factors Table</h3>
-
-Shows the IRC-equivalent Reference Factor for each handicap variant (Spin, Non-Spin, Two-Handed),
-alongside the confidence weight and the generation (number of propagation hops from a direct
-certificate). These are the anchor values fed into the PF optimiser.
-
-<h3 id="col-ref-variant">Reference Factors › Variant</h3>
-
-Spin (with spinnaker), Non-Spin, or Two-Handed. Each variant is computed independently because
-ORC, AMS, and IRC all issue separate certificates for different sailing configurations.
-
-<h3 id="col-ref-value">Reference Factors › Value</h3>
-
-IRC-equivalent TCF (Time Correction Factor) for this variant, converted to the target IRC year
-via the empirical conversion network. A value of 1.000 represents the hypothetical reference boat.
-
-<h3 id="col-ref-weight">Reference Factors › Weight</h3>
-
-Confidence weight for this factor, between 0 and 1. The weight starts at 1.0 for a direct
-certificate in the target year and degrades through each source of uncertainty:
-
-| Source | Weight |
-| --- | --- |
-| Direct certificate, target year | 1.00 (base) |
-| ORC club certificate | × 0.90 |
-| Windward/leeward cert (ORC WL) | × 0.80 |
-| Design-level aggregate (step 12) | × 0.85 (max) |
-| Race co-participation propagation | × 0.70 (max) |
-| Design combination (step 13) | natural blend — high agreement → higher combined weight |
-| Each year from target (certificate age) | × 0.80 per year |
-| Each ConversionGraph hop | × edge weight (R²-derived) |
-
-The weight is treated as inversely proportional to variance in log space. See
-[Error Bars](Error-Bars) for the full derivation.
-
-<h3 id="col-ref-gen">Reference Factors › Gen</h3>
-
-Generation: how many propagation or combination steps removed from a direct certificate.
-Generation 0 = direct certificate (or one-hop graph conversion from a direct certificate).
-Generation 1+ = race co-participation propagation, design combination, or cross-variant
-derivation; each step increments the generation by 1. Higher generations carry more uncertainty
-and lower weights.
-
-<h3 id="table-hpf-detail">PF Detail Table</h3>
-
-Shows the optimised Performance Factor for each variant alongside the corresponding
-Reference Factor, for easy comparison. The columns mirror the PF summary on the Boat Comparison
-page.
-
-<h3 id="col-hpf-variant">PF Detail › Variant</h3>
-
-Spin, Non-Spin, or Two-Handed — matching the RF variant. PF is computed separately for each
-variant using only races run under that handicap configuration.
-
-<h3 id="col-hpf-rf">PF Detail › RF</h3>
-
-The Reference Factor for this variant — the certificate-derived anchor value. See
-[Reference Factors › Value](#col-ref-value).
-
-<h3 id="col-hpf-value">PF Detail › PF</h3>
-
-The Performance Factor — the back-calculated handicap from the ALS optimisation. A
-value close to RF means the boat's race history is consistent with its measurement certificate.
-A persistent gap may indicate the certificate is stale, the boat has been modified, or the fleet
-it races against has systematically drifted.
-
-<h3 id="col-hpf-weight">PF Detail › PF Weight</h3>
-
-Confidence weight for the PF estimate, derived from the number and quality of contributing race
-entries. More races and more consistent results yield higher weight.
-
-<h3 id="col-hpf-delta">PF Detail › Delta</h3>
-
-PF minus RF in the same units. Near zero = race history is consistent with the certificate.
-Positive delta = the boat races slower than the certificate predicts (PF > RF). Negative delta
-= the boat races faster (PF < RF). Large deltas on high-weight boats are worth investigating.
-
-<h3 id="col-hpf-races">PF Detail › Races</h3>
-
-Number of race division entries contributing to this PF estimate. More races generally means
-higher confidence, but consistency across races matters more than sheer count.
-
-<h3 id="chart-profile">Performance Profile</h3>
-
-A pentagon radar chart showing how this boat compares to the active fleet across five
-fleet-relative percentile scores, each computed from the last 12 months of race data. Each spoke
-ranges from 0 (worst in fleet) to 1 (best in fleet), where rank is relative to all boats with at
-least 3 distinct recent races. The overall score shown below the chart is the normalised polygon
-area of the pentagon (see [Boats › Overall](#col-boat-profile)).
-
-The five spokes, in pentagon order:
-
-| Spoke | What it measures | How it is scored |
-| --- | --- | --- |
-| **Frequency** | How much time the boat spends racing, and how broadly across the year | Percentile rank of a duration-weighted race count multiplied by a small year-spread bonus. Each distinct race contributes *(race duration / fleet-median duration)<sup>α</sup>*, where α ≈ 0.26 (a race twice as long counts 1.2× more). The total is then multiplied by *0.85 + 0.15 × min(months_active, 12) / 12*, so a boat racing in 1 month gets ≈ 0.86 and a boat racing every month gets 1.0. The bonus is deliberately small so duration-weighted race count remains the dominant contribution. Minimum 3 distinct races required to appear in the fleet ranking at all. |
-| **Consistency** | How tightly the residuals cluster around zero (with extra weight on fast surprises) | Percentile rank of the asymmetrically weighted mean squared residual across recent race entries (lower = better). Every race counts equally regardless of outlier status, so a boat with large residuals is correctly penalised even if those races were down-weighted in the PF optimiser.<br><br>*Asymmetric weighting:* negative residuals (boat *faster* than its PF predicted) are weighted 1.5× more than positive residuals (slower) of the same magnitude. A fast surprise suggests untapped potential and a genuinely inconsistent boat, whereas slow days are more often explained by gear, tactics or a single bad start.<br><br>*Discards:* similar to series scoring, a configurable number of most-divergent results are excluded before computing the mean. One additional result is dropped for every N distinct races sailed (default N = 11), so a boat with 11 recent races gets 1 discard, 22 races gets 2, and so on. This rewards boats with a long track record by forgiving occasional bad days. |
-| **Diversity** | How broadly and how often the boat races against varied opposition | Percentile rank of a variant-weighted Σ(√encounters) score. For each distinct (opponent, variant) pair encountered in recent races, the contribution is *variant_weight × √(encounters)*, with variant weights Non-spin = 0.8, Spin = 1.0, Two-handed = 1.2 (configurable). The square root damps repeats so distinct opposition still dominates, but a boat that *frequently* races a diverse field scores higher than one with the same breadth of opposition met only once or twice. The same opponent met in two different variants counts as two pairs. |
-| **NonChaotic** | Whether large residuals occur on chaotic fleet days (excusable) or calm ones (not) | Percentile rank of the inverse-dispersion-weighted mean squared residual (lower = better). Each race's contribution is *weight × r²* with *weight = 1 / (dispersion + 0.01)* — calm days (low dispersion) penalise large residuals heavily; chaotic days (high dispersion) excuse them. So small residuals on chaotic days score best, large residuals on chaotic days score in the middle, and large residuals on calm days score worst — when the whole fleet was sailing predictably and yet this boat scattered, that's an intrinsic issue. Boats with fewer than 5 races that have dispersion data receive a score of 0. |
-| **Stability** | Whether the boat's trend is level or declining | Percentile rank of an asymmetric slope penalty from a weighted linear regression of residuals against race date. A level trend (slope ≈ 0) incurs no penalty and ranks best. An improving trend (negative slope — boat getting faster relative to the fleet) incurs half the penalty of an equivalent declining trend. A declining trend (positive slope — boat getting slower) is penalised most heavily, since it suggests the current PF may already be stale. |
-
-The polygon area formula normalises the area so that a perfect pentagon (all spokes = 1) gives
-an overall score of 1.0 and a degenerate case (any spoke = 0) collapses the adjacent triangles,
-reducing the score.
-
-<h3 id="chart-residuals">Per-Race Residuals Chart</h3>
-
-Scatter plot of per-race residuals in log space over time. The residual for one race entry is:
-
-`residual = log(elapsed × PF) − log(T₀)`
-
-A positive value means the boat finished slower than the fitted model predicted; negative means
-faster. Points near zero indicate races where the boat performed close to its PF. Colour
-intensity reflects the entry weight used in the optimiser — faint points are outliers that were
-down-weighted and contribute little to the PF estimate. A systematic trend (residuals growing
-more positive over time) may indicate the boat is slowing relative to the fleet.
-
-<h2 id="tasks">Tasks</h2>
 
 <h3 id="table-importers">Task List</h3>
 
@@ -504,34 +135,34 @@ down-weighting) and re-runs the inner ALS until weights stabilise. See
 [Processing Pipeline](Processing-Pipeline) steps 13–19 for the full mathematical
 description.
 
-<h2 id="configuration">Schedule &amp; Configuration</h2>
+<h3 id="configuration">Schedule &amp; Configuration</h3>
 
-<h3 id="config-schedule-days">Schedule Days</h3>
+<h4 id="config-schedule-days">Schedule Days</h4>
 
 Days of the week on which the scheduled run executes. Multiple days can be selected. No days
 selected = schedule disabled. Saturday/Sunday night runs (e.g. 03:00 Sunday) are typical for
 low-traffic windows after weekend racing.
 
-<h3 id="config-schedule-time">Schedule Time</h3>
+<h4 id="config-schedule-time">Schedule Time</h4>
 
 Time of day (server local time) at which the scheduled run begins. All "in schedule" tasks run
 sequentially from this start time. A full run including network imports and optimisation
 typically takes 5–30 minutes depending on dataset size and network speed.
 
-<h3 id="config-target-irc-year">Target IRC Year</h3>
+<h4 id="config-target-irc-year">Target IRC Year</h4>
 
 The IRC certificate year used as the target node in the ConversionGraph — all Reference Factors
 are expressed as IRC-equivalent TCF for this year. Leave blank to auto-detect from the most
 recently issued IRC certificates in the database. Set explicitly when fresh IRC data has not yet
 been imported but you want to lock to the current year, or when testing with historical data.
 
-<h2 id="hpf-params">PF Parameters</h2>
+<h3 id="hpf-params">PF Parameters</h3>
 
 These parameters control the ALS optimisation algorithm. Changes take effect on the next run of
 the *hpf-optimise* task. The PF Run Quality panel on the Analysis page shows whether the current
 settings achieve convergence and what fit quality results.
 
-<h3 id="config-hpf-lambda">Lambda (Regularisation)</h3>
+<h4 id="config-hpf-lambda">Lambda (Regularisation)</h4>
 
 The regularisation strength λ controls how strongly each boat's PF is pulled toward its
 Reference Factor. The per-boat pull is weighted by that boat's RF confidence weight, so
@@ -543,26 +174,26 @@ well-certificated boats are anchored more tightly than those relying on propagat
 - Higher λ — stronger trust in certificates over race results. Increase if PF values drift far
   from certificates for well-certificated boats.
 
-<h3 id="config-hpf-convergence">Convergence Threshold</h3>
+<h4 id="config-hpf-convergence">Convergence Threshold</h4>
 
 Inner loop convergence criterion. The ALS inner loop stops when the maximum change in any
 log(PF) across a single iteration falls below this value. Default ~0.0001. Smaller = tighter
 solution but more iterations per outer cycle. Increase if inner convergence is very slow;
 decrease for maximum precision.
 
-<h3 id="config-hpf-max-inner">Max Inner Iterations</h3>
+<h4 id="config-hpf-max-inner">Max Inner Iterations</h4>
 
 Maximum number of ALS iterations (alternating T₀ solve then PF solve) per outer reweighting
 cycle. Increase if the quality report shows "inner loop did not converge". Typical convergence
 occurs within 20–50 iterations for well-conditioned problems.
 
-<h3 id="config-hpf-max-outer">Max Outer Iterations</h3>
+<h4 id="config-hpf-max-outer">Max Outer Iterations</h4>
 
 Maximum number of outlier reweighting cycles. Each outer cycle: recomputes entry weights from
 current residuals, then re-runs the inner ALS to convergence. Typically 3–5 outer iterations
 suffice. Increase if the quality report shows "outer loop did not converge".
 
-<h3 id="config-hpf-outlier-k">Outlier K (IQR Multiplier)</h3>
+<h4 id="config-hpf-outlier-k">Outlier K (IQR Multiplier)</h4>
 
 Controls the aggressiveness of outlier down-weighting via a Cauchy weight function. An entry
 with residual magnitude greater than k × IQR is treated as an outlier and assigned reduced
@@ -570,7 +201,7 @@ weight (but never excluded entirely). Default ~2.0. Lower = more aggressive supp
 for noisy datasets); higher = more permissive (useful when the fleet is homogeneous and outliers
 are genuine).
 
-<h3 id="config-hpf-asymmetry">Asymmetry Factor</h3>
+<h4 id="config-hpf-asymmetry">Asymmetry Factor</h4>
 
 Extra penalty multiplier applied to entries where the boat finished faster than the model
 predicts (negative residuals). Reflects the asymmetry principle: it is essentially impossible
@@ -582,7 +213,7 @@ Default ~1.5 means unexpectedly fast entries are down-weighted 1.5× harder than
 slow entries. Higher values are more conservative about crediting apparently outstanding
 performances.
 
-<h3 id="config-hpf-outer-damping">Outer Damping Factor</h3>
+<h4 id="config-hpf-outer-damping">Outer Damping Factor</h4>
 
 Blend fraction for weight updates between outer reweighting cycles (0–1). The updated weight is
 a blend of the previous weight and the weight recomputed from current residuals:
@@ -590,14 +221,19 @@ a blend of the previous weight and the weight recomputed from current residuals:
 cost of slower convergence. Default 0.5. Set to 1.0 for no damping (may oscillate on
 poorly-conditioned problems).
 
-<h3 id="config-hpf-outer-convergence">Outer Convergence Threshold</h3>
+<h4 id="config-hpf-outer-convergence">Outer Convergence Threshold</h4>
 
 Outer loop convergence criterion — maximum allowed change in any entry weight between consecutive
 outer cycles. Default 0.01. Increase (e.g. to 0.3) if the outer loop consistently fails to
 converge within the allowed iterations; this trades precision for tractability. Decrease for
 tighter convergence at the cost of more outer cycles.
 
-<h2 id="analysis">Handicap Analysis</h2>
+<h2 id="page-analysis">Analysis</h2>
+
+Visualises the empirical conversion network between handicap systems (IRC, ORC, AMS) across years
+and variants. Each edge represents a linear regression computed from boats holding certificates
+in both systems. Click an edge to see the scatter plot and a conversion lookup table. The PF
+Run Quality panel appears here after the optimiser has run.
 
 <h3 id="chart-network">Handicap Conversion Network</h3>
 
@@ -633,28 +269,28 @@ Set the Min, Max, and Step values, then click Update to regenerate. Useful for m
 converting a known handicap from one system to another, or for sanity-checking that the fitted
 conversion is sensible at the extremes.
 
-<h3 id="col-conv-x">Conversion Table › x</h3>
+<h4 id="col-conv-x">Conversion Table › x</h4>
 
 Input value in the source handicap system (e.g. IRC TCF). Varies from Min to Max in steps of Step.
 
-<h3 id="col-conv-y">Conversion Table › Predicted y</h3>
+<h4 id="col-conv-y">Conversion Table › Predicted y</h4>
 
 Predicted output value in the target handicap system via the fitted linear conversion
 `y = a·x + b`.
 
-<h3 id="col-conv-weight">Conversion Table › Weight</h3>
+<h4 id="col-conv-weight">Conversion Table › Weight</h4>
 
 A proportional bar showing the effective density of training observations near this x value.
 Values near the centre of the training range have high weight; values at the extremes
 (extrapolations) have lower weight and should be treated with more caution.
 
-<h2 id="hpf-quality">PF Run Quality</h2>
+<h3 id="hpf-quality">PF Run Quality</h3>
 
 Summary statistics from the most recent PF optimisation run, displayed on the Analysis page.
 These help assess whether the current configuration is appropriate and whether the results can
 be trusted. All statistics are from the last completed run of *hpf-optimise*.
 
-<h3 id="hpf-quality-convergence">Convergence</h3>
+<h4 id="hpf-quality-convergence">Convergence</h4>
 
 Whether both the inner ALS loop and the outer reweighting loop converged within their allowed
 iteration limits. Non-convergence means the solution may be suboptimal:
@@ -663,36 +299,286 @@ iteration limits. Non-convergence means the solution may be suboptimal:
 - **Outer did not converge** — increase Max Outer Iterations, raise Outer Convergence Threshold,
   or reduce Outer Damping Factor to damp oscillations.
 
-<h3 id="hpf-quality-scale">Scale</h3>
+<h4 id="hpf-quality-scale">Scale</h4>
 
 The number of boats, race divisions, and individual race entries used in the optimisation.
 Larger numbers generally mean more reliable results. If the counts are much lower than expected,
 check that *build-indexes* has run after the most recent import.
 
-<h3 id="hpf-quality-fit">Fit Quality</h3>
+<h4 id="hpf-quality-fit">Fit Quality</h4>
 
 Median absolute residual and spread (IQR of residuals) across all race entries. Residuals are
 in log space; a median absolute residual of 0.02 means the typical entry's elapsed time differs
 from the model by about 2%. Lower values indicate a better fit. High spread suggests either
 highly variable race conditions or a dataset with many outlier races.
 
-<h3 id="hpf-quality-outliers">Outliers</h3>
+<h4 id="hpf-quality-outliers">Outliers</h4>
 
 The number of entries assigned reduced weight due to large residuals, and the number of race
 divisions with high internal spread (IQR/T₀ above threshold). These are down-weighted rather
 than excluded, so they still contribute to the optimisation but with less influence. A high
 outlier count may indicate noisy source data or an Outlier K setting that is too permissive.
 
-<h3 id="hpf-quality-confidence">Confidence</h3>
+<h4 id="hpf-quality-confidence">Confidence</h4>
 
 Median boat confidence score across all boats in the optimisation, reflecting the quantity and
 quality of race data per boat. A score near 1.0 means most boats have well-supported PF
 estimates; a low median score means many boats have few races or highly variable results.
 Individual boat confidence scores are shown in the PF Detail table.
 
-<h2 id="comparison">Boat Comparison</h2>
+<h2 id="table-clubs">Clubs</h2>
 
-<h3 id="chart-comparison">Back-Calculated Factor Comparison Chart</h3>
+Sailing clubs from which data has been imported. The club ID is the club's website domain, chosen
+because it is stable and unique. Click the race count to filter the Races tab to that club's races.
+
+<h4 id="col-club-id">Clubs › ID</h4>
+
+Website domain (e.g. `myc.com.au`, `cyca.com.au`). Used as the stable identifier and as the
+prefix in race IDs.
+
+<h4 id="col-club-short">Clubs › Short Name</h4>
+
+Abbreviation used in result headers and source data (e.g. MYC, CYCA, RBYC).
+
+<h4 id="col-club-name">Clubs › Full Name</h4>
+
+The club's full official name.
+
+<h4 id="col-club-state">Clubs › State</h4>
+
+Australian state or territory: NSW, VIC, QLD, WA, SA, ACT, TAS, or NT.
+
+<h4 id="col-club-boats">Clubs › Boats</h4>
+
+Number of boats in the database whose home club is this club. Click to filter the Boats tab to
+show only those boats.
+
+<h4 id="col-club-races">Clubs › Races</h4>
+
+Total races imported from this club. Click to filter the Races tab.
+
+<h4 id="col-club-excl">Clubs › Excluded</h4>
+
+Excluded clubs are hidden from analysis. Individual races from an excluded club can still be
+included if explicitly unexcluded.
+
+<h2 id="table-boats">Boats</h2>
+
+The Boats top-level page has two modes selected from the nav dropdown: **Browse** lists all boats
+with sortable columns and a detail drawer per row; **Compare** plots back-calculated factor over
+time for one or more selected boats and offers a multi-boat handicap calculator.
+
+<h3 id="boats-browse">Browse</h3>
+
+Lists all boats in the database. Boats are identified by sail number and name; because neither
+is guaranteed unique, two source records for the same physical boat may appear as separate rows.
+Use the merge function (checkboxes → merge) to consolidate them.
+
+The **RF** and **PF** columns are colour-coded: green indicates high confidence (weight close
+to 1.0), red indicates low confidence. A dash (—) means no value has been computed for this
+variant.
+
+<h4 id="col-boat-id">Boats › ID</h4>
+
+A unique stable identifier constructed from the normalised sail number, boat name, and design ID.
+The format is `sailnum-name-designid` (e.g. `AUS1234-raging-tp52`). IDs are never derived from
+SailSys or TopYacht internal IDs, which are stored only in alias tables for ingestion purposes.
+
+<h4 id="col-boat-sail">Boats › Sail Number</h4>
+
+The sail number as recorded in the primary source. Country prefixes (e.g. AUS, GBR) are preserved.
+Sail numbers are not unique — different boats may share the same number, and the same boat may
+have its number recorded differently across sources.
+
+<h4 id="col-boat-name">Boats › Name</h4>
+
+Boat name from the primary source. Aliases and name variations are reconciled during import using
+configurable fuzzy-matching; the canonical name shown here is whichever was first recorded or
+promoted by an admin merge.
+
+<h4 id="col-boat-design">Boats › Design</h4>
+
+The design (class) ID linking this boat to a Design record. Derived from the ORC `Class` field
+where available, or from the SailSys `make`/`model` fields otherwise. Click to see the associated
+design record in the Designs tab.
+
+<h4 id="col-boat-rf">Boats › Reference Factor (RF)</h4>
+
+The IRC-equivalent handicap derived from this boat's measurement certificates (IRC, ORC, AMS)
+via the conversion network. Three variants are computed independently: spinnaker (spin),
+non-spinnaker (NS), and two-handed. The value shown in the table is the spin variant; the full
+breakdown is in the boat detail panel.
+
+Weight reflects confidence: 1.0 = derived directly from a certificate in the target year; lower
+= inferred via multi-hop conversion, design-level aggregation, or race co-participation propagation.
+See the colour scale: green = weight close to 1.0, red = low weight.
+
+<h4 id="col-boat-hpf">Boats › PF</h4>
+
+The Performance Factor — the back-calculated handicap from the ALS optimisation
+averaged over all recorded race entries for this boat. The weight reflects the quantity and
+quality of contributing races; a boat with few races or highly variable results will have low
+PF weight. Colour scale matches RF.
+
+<h4 id="col-boat-profile">Boats › Overall (Performance Profile Score)</h4>
+
+The normalised area of the performance profile pentagon — a single number in [0, 1] summarising
+how the boat compares to the active fleet across five dimensions over the last 12 months. A
+score of 1.0 would mean the boat ranks first in the fleet on every spoke simultaneously; 0.0
+means last on every spoke. In practice most boats sit between 0.1 and 0.5. Click the boat row
+to see the full pentagon chart and per-spoke details. See [Performance Profile](#chart-profile)
+for spoke definitions.
+
+Only boats with at least 3 distinct races in the last 12 months receive a profile score. Boats
+with fewer races are excluded from the ranking pool entirely, so the score reflects only the
+regularly active fleet.
+
+<h4 id="col-boat-club">Boats › Club</h4>
+
+The home club identifier (website domain). A boat may be associated with multiple clubs across
+different source systems; the value shown is the primary club from the most authoritative source.
+
+<h4 id="col-boat-finishes">Boats › Finishes</h4>
+
+Total race finishes recorded in the database across all clubs and series. Click the number to
+switch to the Races tab filtered to show only races for this boat.
+
+<h4 id="col-boat-excl">Boats › Excluded</h4>
+
+Tick to exclude this boat from all analysis, charts, and PF calculations. Use for test entries,
+ghost boats, or data errors. Excluded boats are still visible in the data browser (greyed out)
+unless "Show excluded" is unticked.
+
+<h4 id="table-ref-factors">Reference Factors Table</h4>
+
+Click any boat row to expand the detail panel. Below the JSON record, two tables are shown:
+Reference Factors and PF Detail.
+
+The Reference Factors table shows the IRC-equivalent Reference Factor for each handicap variant
+(Spin, Non-Spin, Two-Handed), alongside the confidence weight and the generation (number of
+propagation hops from a direct certificate). These are the anchor values fed into the PF
+optimiser.
+
+<h4 id="col-ref-variant">Reference Factors › Variant</h4>
+
+Spin (with spinnaker), Non-Spin, or Two-Handed. Each variant is computed independently because
+ORC, AMS, and IRC all issue separate certificates for different sailing configurations.
+
+<h4 id="col-ref-value">Reference Factors › Value</h4>
+
+IRC-equivalent TCF (Time Correction Factor) for this variant, converted to the target IRC year
+via the empirical conversion network. A value of 1.000 represents the hypothetical reference boat.
+
+<h4 id="col-ref-weight">Reference Factors › Weight</h4>
+
+Confidence weight for this factor, between 0 and 1. The weight starts at 1.0 for a direct
+certificate in the target year and degrades through each source of uncertainty:
+
+| Source | Weight |
+| --- | --- |
+| Direct certificate, target year | 1.00 (base) |
+| ORC club certificate | × 0.90 |
+| Windward/leeward cert (ORC WL) | × 0.80 |
+| Design-level aggregate (step 12) | × 0.85 (max) |
+| Race co-participation propagation | × 0.70 (max) |
+| Design combination (step 13) | natural blend — high agreement → higher combined weight |
+| Each year from target (certificate age) | × 0.80 per year |
+| Each ConversionGraph hop | × edge weight (R²-derived) |
+
+The weight is treated as inversely proportional to variance in log space. See
+[Error Bars](Error-Bars) for the full derivation.
+
+<h4 id="col-ref-gen">Reference Factors › Gen</h4>
+
+Generation: how many propagation or combination steps removed from a direct certificate.
+Generation 0 = direct certificate (or one-hop graph conversion from a direct certificate).
+Generation 1+ = race co-participation propagation, design combination, or cross-variant
+derivation; each step increments the generation by 1. Higher generations carry more uncertainty
+and lower weights.
+
+<h4 id="table-hpf-detail">PF Detail Table</h4>
+
+Shows the optimised Performance Factor for each variant alongside the corresponding
+Reference Factor, for easy comparison. The columns mirror the PF summary on the Boat Comparison
+page.
+
+<h4 id="col-hpf-variant">PF Detail › Variant</h4>
+
+Spin, Non-Spin, or Two-Handed — matching the RF variant. PF is computed separately for each
+variant using only races run under that handicap configuration.
+
+<h4 id="col-hpf-rf">PF Detail › RF</h4>
+
+The Reference Factor for this variant — the certificate-derived anchor value. See
+[Reference Factors › Value](#col-ref-value).
+
+<h4 id="col-hpf-value">PF Detail › PF</h4>
+
+The Performance Factor — the back-calculated handicap from the ALS optimisation. A
+value close to RF means the boat's race history is consistent with its measurement certificate.
+A persistent gap may indicate the certificate is stale, the boat has been modified, or the fleet
+it races against has systematically drifted.
+
+<h4 id="col-hpf-weight">PF Detail › PF Weight</h4>
+
+Confidence weight for the PF estimate, derived from the number and quality of contributing race
+entries. More races and more consistent results yield higher weight.
+
+<h4 id="col-hpf-delta">PF Detail › Delta</h4>
+
+PF minus RF in the same units. Near zero = race history is consistent with the certificate.
+Positive delta = the boat races slower than the certificate predicts (PF > RF). Negative delta
+= the boat races faster (PF < RF). Large deltas on high-weight boats are worth investigating.
+
+<h4 id="col-hpf-races">PF Detail › Races</h4>
+
+Number of race division entries contributing to this PF estimate. More races generally means
+higher confidence, but consistency across races matters more than sheer count.
+
+<h4 id="chart-profile">Performance Profile</h4>
+
+A pentagon radar chart showing how this boat compares to the active fleet across five
+fleet-relative percentile scores, each computed from the last 12 months of race data. Each spoke
+ranges from 0 (worst in fleet) to 1 (best in fleet), where rank is relative to all boats with at
+least 3 distinct recent races. The overall score shown below the chart is the normalised polygon
+area of the pentagon (see [Boats › Overall](#col-boat-profile)).
+
+The five spokes, in pentagon order:
+
+| Spoke | What it measures | How it is scored |
+| --- | --- | --- |
+| **Frequency** | How much time the boat spends racing, and how broadly across the year | Percentile rank of a duration-weighted race count multiplied by a small year-spread bonus. Each distinct race contributes *(race duration / fleet-median duration)<sup>α</sup>*, where α ≈ 0.26 (a race twice as long counts 1.2× more). The total is then multiplied by *0.85 + 0.15 × min(months_active, 12) / 12*, so a boat racing in 1 month gets ≈ 0.86 and a boat racing every month gets 1.0. The bonus is deliberately small so duration-weighted race count remains the dominant contribution. Minimum 3 distinct races required to appear in the fleet ranking at all. |
+| **Consistency** | How tightly the residuals cluster around zero (with extra weight on fast surprises) | Percentile rank of the asymmetrically weighted mean squared residual across recent race entries (lower = better). Every race counts equally regardless of outlier status, so a boat with large residuals is correctly penalised even if those races were down-weighted in the PF optimiser.<br><br>*Asymmetric weighting:* negative residuals (boat *faster* than its PF predicted) are weighted 1.5× more than positive residuals (slower) of the same magnitude. A fast surprise suggests untapped potential and a genuinely inconsistent boat, whereas slow days are more often explained by gear, tactics or a single bad start.<br><br>*Discards:* similar to series scoring, a configurable number of most-divergent results are excluded before computing the mean. One additional result is dropped for every N distinct races sailed (default N = 11), so a boat with 11 recent races gets 1 discard, 22 races gets 2, and so on. This rewards boats with a long track record by forgiving occasional bad days. |
+| **Diversity** | How broadly and how often the boat races against varied opposition | Percentile rank of a variant-weighted Σ(√encounters) score. For each distinct (opponent, variant) pair encountered in recent races, the contribution is *variant_weight × √(encounters)*, with variant weights Non-spin = 0.8, Spin = 1.0, Two-handed = 1.2 (configurable). The square root damps repeats so distinct opposition still dominates, but a boat that *frequently* races a diverse field scores higher than one with the same breadth of opposition met only once or twice. The same opponent met in two different variants counts as two pairs. |
+| **NonChaotic** | Whether large residuals occur on chaotic fleet days (excusable) or calm ones (not) | Percentile rank of the inverse-dispersion-weighted mean squared residual (lower = better). Each race's contribution is *weight × r²* with *weight = 1 / (dispersion + 0.01)* — calm days (low dispersion) penalise large residuals heavily; chaotic days (high dispersion) excuse them. So small residuals on chaotic days score best, large residuals on chaotic days score in the middle, and large residuals on calm days score worst — when the whole fleet was sailing predictably and yet this boat scattered, that's an intrinsic issue. Boats with fewer than 5 races that have dispersion data receive a score of 0. |
+| **Stability** | Whether the boat's trend is level or declining | Percentile rank of an asymmetric slope penalty from a weighted linear regression of residuals against race date. A level trend (slope ≈ 0) incurs no penalty and ranks best. An improving trend (negative slope — boat getting faster relative to the fleet) incurs half the penalty of an equivalent declining trend. A declining trend (positive slope — boat getting slower) is penalised most heavily, since it suggests the current PF may already be stale. |
+
+The polygon area formula normalises the area so that a perfect pentagon (all spokes = 1) gives
+an overall score of 1.0 and a degenerate case (any spoke = 0) collapses the adjacent triangles,
+reducing the score.
+
+<h4 id="chart-residuals">Per-Race Residuals Chart</h4>
+
+Scatter plot of per-race residuals in log space over time. The residual for one race entry is:
+
+`residual = log(elapsed × PF) − log(T₀)`
+
+A positive value means the boat finished slower than the fitted model predicted; negative means
+faster. Points near zero indicate races where the boat performed close to its PF. Colour
+intensity reflects the entry weight used in the optimiser — faint points are outliers that were
+down-weighted and contribute little to the PF estimate. A systematic trend (residuals growing
+more positive over time) may indicate the boat is slowing relative to the fleet.
+
+<h3 id="boats-compare">Compare</h3>
+
+Select one or more boats and plot their back-calculated per-race factors over time on a single
+chart. Useful for comparing how two or more boats have performed relative to each other historically,
+or for checking whether a boat's factor is trending.
+
+A handicap calculator is provided that uses the RF and PF for all the compared boats to scale a
+handicap allocated to one boat to the others.
+
+<h4 id="chart-comparison">Back-Calculated Factor Comparison Chart</h4>
 
 Scatter plot showing the back-calculated factor for each selected boat over time. Each point is
 one race result — the handicap that boat would have needed to be equal-corrected-time with a
@@ -710,7 +596,7 @@ The Variant selector controls which handicap configuration's data is shown. The 
 checkbox toggles whether the boat selector shows all boats or only boats that have raced with
 every boat currently in the comparison.
 
-<h3 id="table-hpf-calc">Handicap Calculator</h3>
+<h4 id="table-hpf-calc">Handicap Calculator</h4>
 
 Enter a handicap for one boat or design; the others are automatically scaled by PF (or RF) ratio.
 On the Boat Comparison page, the suggested handicap for boat B given a known handicap for boat A
@@ -725,7 +611,65 @@ On the Design Comparison page, two suggestions are shown:
 - **By best fit** — applies the direct linear fit from the scatter plot. More accurate when the
   designs race very differently from IRC expectations, or when the RF ratio is poorly calibrated.
 
-<h3 id="chart-design-comparison">Design Comparison Chart</h3>
+<h2 id="table-designs">Designs</h2>
+
+The Designs top-level page has two modes selected from the nav dropdown: **Browse** lists all
+designs with their design-level reference factor; **Compare** scatter-plots two design classes
+against each other across shared race divisions.
+
+<h3 id="designs-browse">Browse</h3>
+
+Groups boats by design class. The design-level RF is a weighted aggregate of individual boat RFs,
+with a 0.85 design-level discount applied to reflect the additional uncertainty of inferring
+performance from class-level rather than individual boat certificates. Design-level factors are
+used as fallback anchors for boats in the same class that lack individual certificates.
+
+<h4 id="col-design-id">Designs › ID</h4>
+
+Normalised design name used as the primary key (e.g. `j24`, `farr40`). Derived from the ORC
+`Class` field where available. Normalisation strips spaces, punctuation, and case differences.
+
+<h4 id="col-design-name">Designs › Canonical Name</h4>
+
+The design name used in all reports and charts — typically the ORC class name or the most common
+name found across source systems.
+
+<h4 id="col-design-rf">Designs › Reference Factor (RF)</h4>
+
+Design-level IRC-equivalent RF aggregated across all certificated boats of this class. See
+[Boats › RF](#col-boat-rf) for weight interpretation. A design RF is only as reliable as the
+certificate data available for boats of this class.
+
+<h4 id="ignored-design">Designs › Ignored</h4>
+
+The design is a nonsense one (e.g. "yacht" or "d1") and is treated as if there was no design.
+
+<h4 id="custom-design">Designs › Custom</h4>
+
+The design includes a "custom" or "modified" in the name, so no attempt is made to assign a
+design RF.
+
+<h4 id="col-design-boats">Designs › Boats</h4>
+
+Number of boats of this design in the database. Click to filter the Boats tab to show only boats
+of this class.
+
+<h4 id="col-design-excl">Designs › Excluded</h4>
+
+Excluded designs are hidden from analysis and charts. All boats of an excluded design are
+effectively excluded as well, unless individually overridden.
+
+<h3 id="designs-compare">Compare</h3>
+
+Select two design classes and compare their corrected elapsed times across shared race divisions.
+Each shared division provides a direct A-vs-B comparison under identical conditions. A best-fit
+line close to the RF-ratio reference line indicates good agreement between the theoretical
+conversion (from certificates) and the empirical result.
+
+A handicap calculator (see [Handicap Calculator](#table-hpf-calc)) provides both RF-ratio and
+best-fit-based handicap conversion from one design to the other.
+
+<h4 id="chart-design-comparison">Design Comparison Chart</h4>
 
 Scatter plot comparing the corrected elapsed times of two design classes across shared race
 divisions — divisions where at least one boat from each class competed on the same day and
@@ -742,6 +686,71 @@ A good comparison for handicap cross-referencing shows two tight clusters that o
 corrected-time dimension, with a best-fit line close to the RF projection. Divergence may
 indicate one design systematically out- or under-performs its certificate in the conditions
 typical of the shared races.
+
+<h2 id="table-series">Series</h2>
+
+Individual race series imported from SailSys, TopYacht, and BWPS. A single series may have
+multiple races.
+
+<h2 id="table-races">Races</h2>
+
+Individual race results imported from SailSys, TopYacht, and BWPS. A single race may have
+multiple divisions (different handicap systems or fleet splits for the same start). Click a race
+row to see the full JSON record and the division chart.
+
+<h4 id="col-race-id">Races › ID</h4>
+
+Unique race identifier: `clubDomain–date–nnnn` (e.g. `myc.com.au-2024-11-06-0001`). The
+four-digit suffix distinguishes multiple races at the same club on the same date. IDs are never
+reused and are independent of source system internal IDs.
+
+<h4 id="col-race-club">Races › Club</h4>
+
+The club that ran this race. Click to filter the Races tab by this club.
+
+<h4 id="col-race-date">Races › Date</h4>
+
+Race date in ISO format (YYYY-MM-DD).
+
+<h4 id="col-race-series">Races › Series</h4>
+
+The series this race belongs to (e.g. Wednesday Night Racing, Autumn Series). Click to filter the
+Races tab to all races in this series — useful for browsing a season's results or navigating
+prev/next within a series.
+
+<h4 id="col-race-name">Races › Race Name</h4>
+
+The race name or number within its series as recorded in the source system (e.g. "Race 3",
+"November 6").
+
+<h4 id="col-race-finishers">Races › Finishers</h4>
+
+Total finishers across all divisions in this race.
+
+<h4 id="col-race-excl">Races › Excluded</h4>
+
+Excluded races are not used in PF calculations. Individual races can be excluded where results
+are known to be unreliable (e.g. abandoned race, severe weather split affecting only part of the
+fleet).
+
+<h3 id="chart-division">Race Division Chart</h3>
+
+Shows the elapsed time and corrected times for each finisher in the selected division, plotted
+against their PF on the x-axis. Three lines are shown:
+
+- **Elapsed** — raw elapsed time. Should slope upward from left to right: faster boats (lower
+  PF) finish in less time.
+- **PF corrected** — elapsed divided by PF. If the PF is correct for this race, this line
+  should be approximately flat (all boats equal-time).
+- **RF corrected** — elapsed divided by the Reference Factor. Shows how the certificate-based
+  correction compares to the PF correction.
+
+A flat corrected-time line confirms the factor was appropriate for this race. A sloping line
+indicates the faster or slower boats systematically out- or under-performed their factor —
+possibly due to conditions favouring one end of the fleet, or an outlier performance.
+
+Error bars on the corrected lines (enable with the "Error bars" checkbox) show ±95% confidence
+intervals derived from the RF weight. See [Error Bars](Error-Bars) for the math.
 
 <h2 id="concepts">Concepts</h2>
 
