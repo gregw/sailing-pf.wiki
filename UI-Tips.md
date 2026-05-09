@@ -742,3 +742,27 @@ A good comparison for handicap cross-referencing shows two tight clusters that o
 corrected-time dimension, with a best-fit line close to the RF projection. Divergence may
 indicate one design systematically out- or under-performs its certificate in the conditions
 typical of the shared races.
+
+<h2 id="concepts">Concepts</h2>
+
+<h3 id="speed-factor">Speed Factor</h3>
+
+A **speed factor** is the inverse of a time-correction factor: `1 / factor`. Where the factor
+multiplies elapsed time to give corrected time (so a fast boat needs a *smaller* factor),
+the speed factor scales like a rate — *higher = faster*.
+
+Charts in the app that plot results against a boat's handicap use the speed factor on the
+x-axis (`1/PF`, `1/RF`, or `1/Allocated Handicap`). Plotting against `1/factor` rather than
+the factor itself has two benefits:
+
+- **Faster boats sit on the right.** The x-axis reads left-to-right slow-to-fast, matching
+  intuition.
+- **The elapsed-time line is straight, not hyperbolic.** If a class of boats is correctly
+  rated, elapsed time is approximately proportional to `1/factor`, so the elapsed line
+  becomes a straight ramp and any deviation from straight is visible at a glance.
+
+The corrected-time line is flat when the factor is right for the race; tilt indicates the
+faster or slower end of the fleet systematically out- or under-performed their handicap.
+
+See [Factor Design — Time vs Speed Correction Factors](Factor-Design#time-vs-speed) for the
+underlying definitions and arithmetic.

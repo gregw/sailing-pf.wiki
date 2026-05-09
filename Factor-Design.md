@@ -4,6 +4,45 @@ Factors are weighted values, with the weight (0.000 to 1.000) determining the qu
 variance in aggregated values, then the combined weight increases. If there is high variance in values, then the combined
 weight is decreased.
 
+<h2 id="time-vs-speed">Time vs Speed Correction Factors</h2>
+
+The system stores and computes everything in terms of **time correction factors**: a
+dimensionless ratio applied to elapsed time to give corrected time.
+
+```
+correctedTime = elapsedTime × factor
+```
+
+Under this convention, a *faster* boat needs a *smaller* factor (its corrected time is shorter
+than its elapsed). The reference boat has factor 1.000; faster boats sit below 1.0, slower
+above. This is the form used everywhere in code: `Factor.value`, RF, PF, allocated handicaps,
+certificate-derived factors, and all the operations (`apply`, `compose`, `aggregate`) defined
+below.
+
+The **speed correction factor** is just the multiplicative inverse, `1 / factor`. It is never
+stored — it is a presentation transform applied at the chart layer because it has properties
+that read better visually:
+
+| Property | Time correction factor (`f`) | Speed correction factor (`1/f`) |
+|---|---|---|
+| Faster boat | smaller value | **larger** value |
+| Reference boat | 1.000 | 1.000 |
+| Operation that produces corrected time | `t × f` | `t / (1/f)` |
+| Used in code | yes — all internal arithmetic | no |
+| Used on charts | rarely (axis would put fast boats on the left) | yes (x-axis: `1/PF`, `1/RF`, `1/Allocated`) |
+
+The two are mathematically equivalent but the speed form is preferred on chart axes because
+elapsed time is approximately *proportional* to `1/f` when boats are correctly rated, making
+the elapsed-time trace a straight ramp instead of a hyperbola — and faster boats sit on the
+right, matching the natural reading of a speed-like axis.
+
+All weighted-factor operations described below work on time correction factors. Inverting
+a `Factor` for display does not commute cleanly with `aggregate` (the weighted mean of
+`1/vᵢ` is not `1 / weighted_mean(vᵢ)`), which is the main reason the speed form is kept
+strictly to the presentation layer.
+
+See [UI Tips — Speed Factor](UI-Tips#speed-factor) for the chart-side perspective.
+
 <img width="90%" alt="image" src="https://github.com/user-attachments/assets/489ae2e8-9426-4f30-b917-b4c06487a129" />
 
 ## Core Types
