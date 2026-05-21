@@ -48,7 +48,51 @@ Boat matching determines whether two source records refer to the same physical b
 1.  Lowercase all letters.
 2.  Strip all non-alphanumeric characters.
 3.  **Design Overrides:** `DataStore.java` supports time-windowed design overrides (`resolveDesignOverride`). If a boat changes design (e.g., refit), the override takes precedence for the specific date range.
-4.  **Ignored Designs:** Designs marked as "ignored" in `design.yaml` (e.g., "yacht", "custom") are treated as **design-less** (`null`) for matching purposes. This prevents fragmentation between "design-less" and "ignored design" records.
+4.  **Ignored Designs:** See [Ignored Designs](#13a-ignored-designs) below.
+
+### 1.3a Ignored Designs
+
+Some "designs" in the source data are not real one-design classes — generic labels
+like `yacht`, `custom`, `monohull`, or junk text. Treating these as designs
+fragments a boat's history: the same physical boat appears once as a design-less
+record and again as a `…-yacht` record, and neither sees the other's races.
+
+To prevent this, designs can be marked **ignored**:
+
+- **Storage:** the `ignored:` list in `hpf-data/config/design.yaml` is the single
+  source of truth. It can also be toggled at runtime via `DataStore.setDesignIgnored`,
+  which writes back to `design.yaml` and reloads the design catalogue.
+- **Lookup:** `DataStore.isDesignIgnored(designId)` answers whether a design is
+  currently ignored (delegates to `designCatalogue.isIgnored`).
+
+**Effect on matching (`findOrCreateBoat`):**
+
+1.  **Incoming record:** after design-alias and override resolution, if the resolved
+    design is ignored it is cleared — `designId` becomes `""` and `rawDesign`
+    becomes `null`. The incoming boat is matched as **design-less**.
+2.  **Candidate records:** during the sail+name candidate scan, any existing boat
+    whose *stored* design is now ignored is **skipped entirely**. It is treated as a
+    stale orphan so it cannot block or split an otherwise unambiguous match.
+3.  **Design creation:** `findOrCreateDesign` returns `null` for an ignored design
+    id, so a new ignored-design record can never be created.
+
+**Cascade when a design is newly ignored (`setDesignIgnored(id, true)`):**
+
+`cascadeIgnoreDesign` rewrites every boat currently carrying that design:
+
+- The boat id is regenerated without the design suffix (`sailNo-name-design` →
+  `sailNo-name`) and `designId` is cleared.
+- If a boat already occupies the target id, the two are **merged** — certificates
+  deduplicated, sources unioned, club ids merged, finisher references rewritten
+  from the old id to the target id.
+- Otherwise the boat is simply renamed in place, with finisher references and the
+  club-config boat-id mapping rewritten.
+- An `Ignored:<designId>` entry is added to the affected boat's `sources` for
+  traceability.
+
+Un-ignoring a design (`setDesignIgnored(id, false)`) only flips the flag; boats
+already de-designed by a previous cascade are **not** restored — the original
+design is unrecoverable. Callers must `save()` to persist entity-level changes.
 
 ---
 
@@ -64,7 +108,8 @@ Compute normalized sail number and name for both records.
 2.  **Sail Number:** Match after implicit prefix/leading-zero stripping.
 3.  **Design:**
     - If both have designs: Must match (or resolve via `design.yaml` aliases).
-    - If one has an "ignored" design: Treat as `null`.
+    - If the incoming record's design is "ignored": treat the incoming record as `null` (design-less).
+    - If a *candidate* boat's stored design is "ignored": skip that candidate — it is a stale orphan and never matches.
     - If one has `null` and the other has a design: Match (the design-less boat absorbs the design).
     - **Conflict:** If both have different, non-ignored designs, check for **Design Overrides** in `DataStore`. If no override exists, this is a potential mismatch requiring manual review.
 
@@ -88,6 +133,46 @@ If direct match fails, consult `aliases.yaml` via `Aliases.java`.
     - If a match is found, the records are merged.
     - **Boat ID Upgrade:** If a design-less boat acquires a design (via match or override), its `boatId` changes. `DataStore.java` automatically rewrites all `Finisher.boatId` references in historical races (critical load-bearing logic).
     - **Orphan Absorption:** `Aliases.addAliases()` cleans up stale alias entries when identities are merged.
+
+---
+
+## 2A. Matching Without a Sail Number (Name + Club Lookup)
+
+The sail number is the primary matching key. Some sources, however, publish
+results pages with **no Sail-No column at all** — several TopYacht clubs (e.g.
+RYCT) list only the boat name. The importer must still attach those finishers to
+the right boat, but it must **never** invent a brand-new design-less boat from a
+bare name, because names are far less unique than sail numbers.
+
+### Importer side (`TopYachtImporter`)
+
+- Sail-No is treated as an **optional** column. A division is no longer skipped
+  when the sail column is missing; only name + time (or finish/start) are
+  required.
+- When merging rows across result pages, rows are keyed by sail number when
+  present, and otherwise by `"name:" + normalisedName`.
+- `resolveBoat` chooses the lookup path:
+  - **Sail present** → normal `DataStore.findOrCreateBoat` (sail + name keyed).
+  - **Sail absent** → `DataStore.findBoatByNameAndClub(name, organisingClubId)`.
+    If that returns empty (no match, or ambiguous), the finisher row is
+    **skipped with a WARN** — no boat is created.
+
+### Store side (`DataStore.findBoatByNameAndClub`)
+
+A deliberately strict, **read-only** lookup:
+
+- Scope is restricted to boats already known to belong to the **organising
+  club** (`Boat.hasClub(clubId)`). A name-only match across the whole database
+  would be far too loose.
+- Matching is case-insensitive on the **normalised** boat name.
+- Candidates whose stored design is currently **ignored** are skipped (mirrors
+  the orphan-tolerance in `findOrCreateBoat`).
+- Returns the boat **only when exactly one** candidate matches. Zero matches or
+  two-plus matches both return `Optional.empty()`, so an ambiguous name never
+  silently picks a boat.
+
+This keeps the no-sail path purely additive: it can link a finisher to an
+already-known club boat, but it can never fabricate identity from a name alone.
 
 ---
 
