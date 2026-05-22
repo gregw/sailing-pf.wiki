@@ -1,13 +1,16 @@
-The Performance Factor (**PF**) project provides an online database of elapsed times and
-Time Corrected Factors (**TCF**s) for Australian sail racing, with statistical analysis and graphical
-presentation. 
-It is primarily for keel boats in the Australian fleet, but other nationalities, OTB and multihulls may 
-also be included (accidentally or otherwise).
+The Performance Factor (**PF**) project provides an online database of **elapsed times** and
+Time Corrected Factors (**TCF**s) for Australian keelboat racing, with statistical analysis and graphical
+presentation. Fundamentally, this project is about presenting the ultimate source of truth - **Elapsed Times**, in a form that
+can better inform a club handicappers decisions about handicap allocation. The Performance Factor(**PF**), 
+Reference Factor(**RF**), and Performance Profile(**PP**) are just alternate (experimental) ways of 
+presenting the relationships between the elapsed times of various boats and designs.
+
 
 A **PF** is a back-calculated Time Correction Factor (**TCF**) a boat would have needed, averaged across
 all its recorded racing history, to have been near equal corrected time with a hypothetical 1.000 reference
-boat.  The algorithms use [weighted factors](Factor-Design) to propagate quality and probability through 
-the calculations. 
+boat.  An **RF** is a a similar **TCF** for boat designs. The **PP** is a totally new way of presenting
+a boat's historical performance.  The algorithms use [weighted factors](Factor-Design) to propagate quality and probability through 
+the calculations.
 
 Watch [this video](https://youtu.be/iic5iyMe-7g) for an introduction 
 and [this video](https://youtu.be/bki0gYEXs98) for some detail about the implementation.
