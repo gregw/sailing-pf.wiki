@@ -136,6 +136,112 @@ If direct match fails, consult `aliases.yaml` via `Aliases.java`.
 
 ---
 
+## 2B. Override & Repair Layers
+
+The matching algorithm in §2 is layered with overrides (admin-controlled YAML
+config) and repair passes (run on every `DataStore.start()`). These layers exist
+because boat identity changes over time: an importer's source data can rename a
+boat, change its sail number, or report a different design, and the system must
+reconcile those changes against records it created from earlier data. Without
+the layers below, every such source-data change would create a duplicate
+record.
+
+### 2B.1 Order of transformations in `findOrCreateBoat`
+
+The DataStore call that turns `(rawSail, rawName, rawDesign, date)` into a
+canonical `Boat` runs these steps in order:
+
+1. **Input normalisation** — `IdGenerator.normaliseSailNumber`,
+   `IdGenerator.normaliseName`.
+2. **Boat alias lookup** — `Aliases.lookupBoat(sailNo, name)` returns the
+   canonical `(sail, name, displayName)` if the inputs are an alias of a
+   different identity.
+3. **Active stale-record scan** — if the alias resolved to a different
+   canonical, scan `boats` for any orphan record still sitting under the
+   pre-alias `(sail, name)` and merge / rename it into the canonical id
+   immediately. Mirrors the startup auto-fix-stale pass but runs at import
+   time, so an `aliases.yaml` edit heals without waiting for a restart.
+4. **Design alias resolution** — `Aliases.resolveDesignAlias(normaliseName(rawDesign))`.
+5. **Design override resolution** — `Designs.resolveDesignOverride(canonSail, canonName, date)`.
+   Keyed by **post-alias** `normSail|normName` with optional date range.
+6. **Ignored-design check** — `isDesignIgnored(designId)` clears the design
+   so the boat matches as design-less.
+7. **Existing-boat search** in `boats.values()` by post-alias sail+name with
+   the four design-compatibility branches in §2 step 2.
+8. **BoatId generation** — `IdGenerator.generateBoatId(sail, name, design)`.
+9. **BoatId-based club override** — `ClubCatalogue.resolveBoatIdOverride(boatId)`.
+10. **Sail+name club override fallback** — `ClubCatalogue.resolveClubOverride(normSail, rawName)`.
+
+### 2B.2 Lookup-key reference
+
+| Lookup | Key |
+|---|---|
+| `aliases.yaml` boat aliases (`boats:`) | canonical `normSail-normName` with alias entries containing optional `sailNumber` / `name` |
+| `aliases.yaml` design aliases (`designs:`) | canonical normalised design id |
+| `design.yaml` `boatDesignOverrides[].boats[]` | `normSail \| normName` **POST-boat-alias** with optional `from`/`until` |
+| `design.yaml` `ignored:` / `excluded:` | canonical normalised design id |
+| `clubs.yaml` `boatIdOverrides` | full `boatId` (post-design) |
+| `clubs.yaml` legacy sail+name club overrides | `normSail` + `rawName` |
+| `clubs.yaml` `noclub` | full `boatId` |
+
+**Important:** `boatDesignOverrides` is keyed by the **post-alias** sail+name.
+If you have alias `1088 / nortonwhitecorum → 1088 / Corum` in `aliases.yaml`
+and want a design override, the override entry in `design.yaml` must use the
+canonical form `1088 / Corum`, not the alias `1088 / nortonwhitecorum`.
+
+### 2B.3 Startup repair passes
+
+`DataStore.start()` runs the following repair passes after loading boats /
+designs / clubs / races into memory:
+
+1. **noclub correction (pre-migration)** — clears `clubIds` on any boat both
+   in the `noclub` config and currently carrying a club.
+2. **Design alias correction** — boats whose stored `designId` is itself an
+   alias get migrated to the canonical design id (merging into any existing
+   canonical record).
+3. **Design override correction** — boats whose stored `designId` disagrees
+   with an active undated entry in `boatDesignOverrides` get migrated to the
+   override design (merging where the override target already exists).
+4. **Auto-fix stale boats** — for each boat, `aliases.lookupBoat(sail, name)`
+   on the boat's pure normalised name; if it resolves to a different canonical,
+   merge or rename in place. Also absorbs the orphan alias entry from
+   `aliases.yaml`. This is the safety net for boats created before an alias
+   entry existed.
+5. **Design upgrade** — merges any design-less boat into a design-bearing
+   sibling with the same sail+name.
+6. **noclub correction (post-migration)** — re-runs the noclub check because
+   the design migrations above may have produced new boatIds, and a `noclub`
+   entry typically targets the **post-migration** id.
+7. **Sanity scan** — `computeStaleBoatViolations()` re-checks every boat
+   against the four known violation patterns (alias-stale name, alias-stale
+   sail, design-override drift, stale noclub assignment, design-alias drift)
+   and emits `LOG.error` for each residual; the list is cached for
+   `findStaleBoatViolations()` and the `GET /api/health` endpoint.
+
+### 2B.4 Invariants
+
+- **Idempotent re-import:** running an importer twice in a row produces no
+  new boats and no merges.
+- **Alias edit + restart heals stale records:** any boat whose `(sail, name)`
+  is now an alias of another canonical is auto-merged or auto-renamed by the
+  startup auto-fix-stale pass on the next restart.
+- **Alias edit + import (no restart) also heals:** the active stale-record
+  scan inside `findOrCreateBoat` (§2B.1 step 3) catches in-memory orphans at
+  import time so an alias edit takes effect immediately on the next import,
+  without requiring a restart.
+- **Design override edit + restart heals:** any boat whose `designId`
+  disagrees with an active override is migrated by the design-override
+  correction pass on the next restart.
+- **`noclub` propagates to post-migration boatIds:** the noclub correction
+  runs both before AND after the design migrations, so a `noclub` entry
+  targeting the post-migration id is applied even when the migration is
+  triggered by the same startup.
+- **`GET /api/health` is the visibility surface:** if it returns
+  `{"ok": true, "staleBoats": []}`, the dataset is clean; if not, the
+  returned list names every residual violation.
+
+---
+
 ## 2A. Matching Without a Sail Number (Name + Club Lookup)
 
 The sail number is the primary matching key. Some sources, however, publish
@@ -198,6 +304,36 @@ When a boat with no design matches multiple boats with different designs, or whe
 
 ### Workflow
 1.  Admin identifies a mismatch or ambiguity.
-2.  Admin edits `aliases.yaml` (boat aliases) or `design.yaml` (design overrides/ignores).
-3.  Admin re-runs the relevant importer.
-4.  `DataStore` handles ID upgrades and reference rewriting automatically.
+2.  Admin edits `aliases.yaml` (boat aliases) or `design.yaml` (design overrides / ignores) — typically by clicking through the admin UI, which writes the YAML.
+3.  Either:
+    - **Restart** the server — startup repair passes (§2B.3) merge any stale records.
+    - **Or re-run** the relevant importer — the active stale-record scan in
+      `findOrCreateBoat` (§2B.1 step 3) repairs at import time.
+4.  `DataStore` handles ID upgrades and finisher reference rewriting automatically.
+5.  Verify clean state with `GET /api/health` — expect `{"ok": true, "staleBoats": []}`.
+
+---
+
+## 5. Troubleshooting: known stale-record patterns
+
+These are the four failure patterns repeatedly seen in production. Each is
+documented with the repair pass that owns it. **If `/api/health` reports a
+violation that none of the documented passes fixes, file a bug — the matching
+algorithm has a gap.**
+
+| Stale pattern | Cause | Repair pass that fixes it |
+|---|---|---|
+| Old-canonical name persists after the canonical was changed (e.g. boat `1088-nortonwhitecorum-farr36` after canonical was flipped to `1088-corum`) | YAML edit (often via admin merge) demoted the previous canonical to an alias, but the original record on disk was not in memory at that moment | **Auto-fix stale boats** (§2B.3 step 4). The active scan in `findOrCreateBoat` also catches this at import time. |
+| Old-canonical sail number persists after canonical sail was changed (e.g. `44361AUS4788-okavangodelta-j24` after canonical became `4788`) | Same as above but the sail number rather than name was changed | **Auto-fix stale boats** (§2B.3 step 4). |
+| Boat predates a newly-added alias entry (e.g. `YC868-peachteatsvelocity-...` created before the `peachteatsvelocity → velocity` alias) | The boat was imported with the (now-alias) raw name before the alias entry existed | **Auto-fix stale boats** (§2B.3 step 4). |
+| Boat predates a newly-added design override (e.g. `MYC12-santoy-radford12` exists, override added pointing to `radford12catrig`) | Design override added after the boat was already created with the raw design | **Design override correction** (§2B.3 step 3). |
+| `noclub` entry not applied to a boat created before the entry, or to a post-migration boatId | `noclub` keys by full boatId; if the boatId was just rewritten by a design migration, the pre-migration noclub correction missed it | **noclub correction (post-migration)** (§2B.3 step 6). |
+
+### Historical note
+
+Prior to the 2026-05 cleanup, the **Auto-fix stale boats** pass had a bug
+(`Aliases.lookupBoat` was called with `normName + "-" + designId` instead of
+just `normName`), causing it to silently skip every boat that had a designId.
+The pass was effectively a no-op for the live dataset, so duplicates accumulated
+across years of imports / admin operations. The fix at `DataStore.java:2130`
+restores the safety net.
