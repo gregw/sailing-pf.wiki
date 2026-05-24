@@ -46,19 +46,24 @@ Boat matching determines whether two source records refer to the same physical b
 **Decorative suffix stripping (`IdGenerator.stripStandardSuffixes`):**
 
 The trailing portion after the last `-` is dropped when it matches one of the
-standard Australian handicap-division markers. The strip is iterative
-(`Boat - GM - U18` → `Boat`), case-insensitive, and tolerant of whitespace on
-either side of the dash. Both the persisted display name and the boat id reflect
-the stripped form, so a `"Foobar - GM"` import and a `"Foobar"` import collapse
-into a single boat record named `"Foobar"`.
+standard Australian handicap-division markers. The comparison is done in
+**fully-normalised space** — the portion after the last `-` is lowercased and
+non-alphanumerics dropped before being checked against the suffix list — so the
+raw form can carry any mixture of case and internal whitespace and still match.
+`"Foobar - GM"`, `"Foobar-gm"`, `"Foobar - Under 17"`, and `"Foobar -UNDER  18"`
+all strip cleanly. The strip is iterative (`Boat - GM - U18` → `Boat`). Both the
+persisted display name and the boat id reflect the stripped form, so a
+`"Foobar - GM"` import and a `"Foobar"` import collapse into a single boat
+record named `"Foobar"`.
 
-| Suffix family | Meaning |
-|---|---|
-| `l`, `m`, `gm`, `ggm`, `gggm` | Grand-Master class markers |
-| `u16`, `u17`, `u18`, `under16`, `under17`, `under18` | Youth division markers |
+| Suffix tokens (normalised)                              | Meaning |
+|---------------------------------------------------------|---|
+| `l`, `m`, `gm`, `ggm`, `gggm`                           | Grand-Master class markers |
+| `u16`, `u17`, ... ,  `u21`, `under16`, ... , `under 21` | Youth division markers |
 
 Add to `STANDARD_SUFFIXES` in `IdGenerator.java` when a new convention appears
-in source data.
+in source data. Entries are exact normalised strings (lowercase, alphanumeric
+only) — the source data's case and inner spacing are normalised before lookup.
 
 ### 1.2a Name-Equivalence Matching (matchKey)
 
