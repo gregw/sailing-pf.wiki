@@ -32,20 +32,18 @@ Examples: `AUS1234-ragingbull-tp52`, `5656-mondo-sydney38`, `MYC7-tensixty-radfo
 **Construction rules** (see `IdGenerator.generateBoatId()`):
 
 - `normalisedSailNumber`: uppercase, strip all non-alphanumeric characters. E.g. `AUS-1234` → `AUS1234`, `aus 1234` → `AUS1234`.
-- `normalisedName`: lowercase, strip ALL non-alphanumeric characters (including spaces). E.g. `Raging Bull` → `ragingbull`, `TenSixty` → `tensixty`.
+- `normalisedName`: strip decorative suffixes via `IdGenerator.stripStandardSuffixes` (see below), then lowercase, then strip ALL non-alphanumeric characters (including spaces). E.g. `Raging Bull` → `ragingbull`, `TenSixty` → `tensixty`, `Foobar - GM` → `foobar`.
 - `designId`: the normalised design ID (e.g. `tp52`, `sydney38`). Omitted if design is unknown.
+
+**Decorative-suffix stripping:** The trailing portion after the last `-` in a raw name is dropped when it matches one of the standard handicap-division markers — `l`, `m`, `gm`, `ggm`, `gggm` (Grand-Master classes) or `u16`, `u17`, `u18`, `under16`, `under17`, `under18` (youth divisions). The strip is iterative and case-insensitive, tolerant of whitespace on either side of the dash. Both the persisted display name and the boat id reflect the stripped form, so `"Foobar - GM"` and `"Foobar"` end up as the same record.
 
 **Rationale:** Sail numbers are mostly unique but not guaranteed so; the name and design add disambiguation. The result is compact, memorable, and source-system-independent.
 
-**Aliasing:** Each Boat has a list of `TimedAlias` records tracking alternate names:
+**Aliasing:** All alias rules live in `hpf-data/config/aliases.yaml` and are loaded by `Aliases.java`; Boat records do **not** carry per-boat alias lists. See [Boat Matching Strategy](Boat-Matching-Strategy) for the full alias resolution algorithm.
 
-```java
-record TimedAlias(String name)
-```
+**Name-equivalence matching:** Two raw names that share the same sail number and design are treated as the same boat when their `IdGenerator.nameMatchKey` collapses to the same non-empty string. The key drops the `- GM` family of suffixes, drops a leading `"the "` article, and iteratively strips a trailing whitespace-separated Arabic or Roman numeral. So under the same `(sail, design)`, `"Sticky"`, `"Sticky 2"`, and `"Sticky II"` all match, and `"Goat"` matches `"The Goat"`. The canonical display name picks the longest body, with Arabic numerals preferred over Roman — see [Boat Matching Strategy §1.2](Boat-Matching-Strategy#12-name-normalisation) for full rules.
 
-Additionally, `altSailNumbers` tracks alternative sail numbers seen for the same boat.
-
-**Ingestion matching** uses `normalisedSailNumber` + Jaro-Winkler name similarity (configurable threshold, default 0.90) + design context to resolve an incoming record to an existing Boat, or to create a new one. The `aliases.yaml` seed file provides manual overrides for known difficult matches and sail number redirects.
+**Ingestion matching** is deterministic: `normalisedSailNumber` + name (exact or via `nameMatchKey` equivalence) + design context (with `aliases.yaml` and `design.yaml` overrides). There is no fuzzy / Jaro-Winkler scoring.
 
 ---
 
