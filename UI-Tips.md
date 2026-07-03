@@ -611,6 +611,76 @@ On the Design Comparison page, two suggestions are shown:
 - **By best fit** — applies the direct linear fit from the scatter plot. More accurate when the
   designs race very differently from IRC expectations, or when the RF ratio is poorly calibrated.
 
+<h4 id="calc-load-file">Loading Handicaps from a File</h4>
+
+**Load handicaps from file** fills the calculator's input column from a JSON file. The file is a
+JSON **array** of objects, one per boat (or design). Each object needs a `handicap` and at least
+one way to identify the boat:
+
+| Field      | Required  | Meaning                                                                                                                                                 |
+|------------|-----------|---------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `handicap` | yes       | The allocated handicap as a TCF (time-correction factor), roughly `0.1`–`2.0`. A row with `handicap: null` still matches its boat but applies no value. |
+| `boatId`   | preferred | The canonical boat id. Files exported from this app carry it, so they reload exactly.                                                                   |
+| `sailno`   | —         | Sail number (e.g. `"AUS1234"`); prefixes and leading zeros are normalised on match.                                                                     |
+| `name`     | —         | Boat name.                                                                                                                                              |
+| `division` | optional  | Division/class name; used only to break ties between same-sail-number boats.                                                                            |
+| `variant`  | optional  | `"spin"`, `"nonSpin"`, or `"twoHanded"`. See [On Import](#calc-import-mode).                                                                            |
+
+Rows are matched to the boats in the table in this order of confidence, each boat used at most
+once: `boatId` → `sailno` + `name` → `sailno` + `division` → `sailno` alone → `name` alone.
+
+Files produced by **Download handicaps as JSON** contain
+`{boatId, sailno, name, handicap, variant}` for each entered boat and round-trip cleanly. A
+minimal hand-written file only needs a handicap plus a sail number or name:
+
+```json
+[
+  {
+    "boatId": "aus1234-x7",
+    "sailno": "AUS1234",
+    "name": "Windfall",
+    "handicap": 1.083,
+    "variant": "spin"
+  },
+  {
+    "sailno": "SM77",
+    "name": "Blue Streak",
+    "handicap": 0.975
+  },
+  {
+    "name": "Second Wind",
+    "handicap": 1.012,
+    "variant": "nonSpin"
+  }
+]
+```
+
+After a load, the status line reports how many entries were read, how many boats matched, and how
+many handicaps were applied — so a file whose boats aren't in the current table, or that carries no
+handicap values, is easy to spot.
+
+<h4 id="calc-import-mode">On Import (variant handling)</h4>
+
+Controls what happens when a loaded row's `variant` (Spin / Non-Spin / Two-Handed) **differs**
+from the variant currently selected for that boat in the table. It has no effect on rows that
+carry no variant, or whose variant already matches.
+
+- **Ignore variant** — apply the handicap regardless; leave the boat's current variant unchanged.
+- **Set selectors** — switch the boat to the file's variant, then apply the handicap (so PF/RF are
+  taken against that variant).
+- **Filter by selector** — skip the row: don't apply a handicap whose variant disagrees with the
+  boat's current variant. Useful for loading, say, only the spinnaker handicaps from a mixed file.
+
+<h4 id="calc-source-variant">Source Variant</h4>
+
+Lets you override the variant of **every** loaded row before the [On Import](#calc-import-mode)
+rule is applied.
+
+- **Auto-detect** — use each row's own `variant` field (or none).
+- **Spin / Non-Spin / Two-Handed** — stamp that variant onto all loaded rows, ignoring what the
+  file says. Handy for a hand-written file that lists handicaps without labelling them — e.g. force
+  "Non-Spin" so the handicaps are matched against each boat's non-spinnaker PF/RF.
+
 <h2 id="table-designs">Designs</h2>
 
 The Designs top-level page has two modes selected from the nav dropdown: **Browse** lists all
