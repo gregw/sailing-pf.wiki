@@ -63,6 +63,8 @@ public results pages of clubs. There are data importers for BWPS, TopYacht and S
 No personal details (owners, skippers etc.) are loaded, nor are any PHS allocated handicaps loaded or
 considered. 
 
+Note that by request of SailSystem the fetching of race data from their system has been disabled.
+
 <h2 id="the-problem">The Problem with Elapsed-Time Analysis</h2>
 
 Rating yacht performance from elapsed times sounds straightforward, but the data is deeply
