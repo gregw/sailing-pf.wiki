@@ -614,12 +614,12 @@ On the Design Comparison page, two suggestions are shown:
 <h4 id="calc-load-file">Loading Handicaps from a File</h4>
 
 **Load handicaps from file** fills the calculator's input column from a JSON file. The file is a
-JSON **array** of objects, one per boat (or design). Each object needs a `handicap` and at least
-one way to identify the boat:
+JSON **array** of objects, one per boat (or design). Each object needs at least one way to
+identify the boat, and usually a `handicap`:
 
 | Field      | Required  | Meaning                                                                                                                                                 |
 |------------|-----------|---------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `handicap` | yes       | The allocated handicap as a TCF (time-correction factor), roughly `0.1`–`2.0`. A row with `handicap: null` still matches its boat but applies no value. |
+| `handicap` | optional  | The allocated handicap as a TCF (time-correction factor), roughly `0.1`–`2.0`. A row without one (or `null`) still matches its boat but applies no value. |
 | `boatId`   | preferred | The canonical boat id. Files exported from this app carry it, so they reload exactly.                                                                   |
 | `sailno`   | —         | Sail number (e.g. `"AUS1234"`); prefixes and leading zeros are normalised on match.                                                                     |
 | `name`     | —         | Boat name.                                                                                                                                              |
@@ -652,6 +652,20 @@ minimal hand-written file only needs a handicap plus a sail number or name:
     "handicap": 1.012,
     "variant": "nonSpin"
   }
+]
+```
+
+**Loading boats, not just handicaps (Compare Boats only).** If the Compare Boats table is empty
+when you load a file, every row with a `boatId` adds that boat to the comparison, then any
+handicaps are applied. So a file of `boatId`s with no handicaps is a quick way to load a saved set
+of boats. Rows without a `boatId` are skipped in this mode — a sail number or name alone is not
+enough to add a boat. Once the table has boats, a file only matches into them, as on the race and
+series pages, which never add boats from a file.
+
+```json
+[
+  { "boatId": "aus1234-x7" },
+  { "boatId": "sm77-bluestreak" }
 ]
 ```
 
