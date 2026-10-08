@@ -595,6 +595,16 @@ The **Trend** selector adds one trend line per boat to help identify patterns:
 Both trend lines follow the chart's divisor when a PF, RF or allocated-set column is ticked in the
 handicap calculator. Hover over a trend line to highlight that boat's points.
 
+**Level lines** — available when an allocated-set column is ticked as the divisor and at least two
+boats have a trend line. Each boat's line level is its average over the period shown (the
+midpoint of the linear trend, or the mean of the average). Dividing by the allocated handicaps
+makes each level scale as 1/handicap, so the button adjusts that set — by the smallest relative
+change to the handicaps — until every boat's line has the same level, then redraws. The note
+beside the button says how many handicaps changed and by how much at most. A linear trend can
+only be scaled, not tilted, so lines with different slopes will still cross. There is no undo
+other than **Clear all** or reloading your handicap file, so download the set first if you want
+to keep it.
+
 The Variant selector controls which handicap configuration's data is shown. The "All available"
 checkbox toggles whether the boat selector shows all boats or only boats that have raced with
 every boat currently in the comparison.
@@ -782,6 +792,19 @@ typical of the shared races.
 
 Individual race series imported from SailSys, TopYacht, and BWPS. A single series may have
 multiple races.
+
+<h4 id="series-chart-trend">Series Chart › Linear trend and Flatten slope</h4>
+
+**Linear trend** adds a least-squares trend line for every race line shown, fading the race lines
+so the trends stand out. A line under the chart title gives each dataset's **weighted average
+trend slope** — each race weighted by its number of boats. A slope near 0 means corrected time
+does not drift with boat speed: the handicaps treat fast and slow boats alike.
+
+**Flatten slope** — available when an allocated-set column is ticked (and the x-axis is not the
+allocated handicap itself). The weighted average slope is a linear function of the handicaps, so
+the button adjusts that set, by the smallest relative change to the handicaps, until it is 0, then
+redraws. Only boats in the races and divisions shown are changed. As with **Level lines**, there
+is no undo other than **Clear all** or reloading your handicap file.
 
 <h2 id="table-races">Races</h2>
 
