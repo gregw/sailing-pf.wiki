@@ -585,12 +585,15 @@ one race result — the handicap that boat would have needed to be equal-correct
 1.000 reference boat in that specific race. Hover over a point for race details (date, club,
 division, elapsed time).
 
-Two optional trend overlays help identify patterns:
+The **Trend** selector adds one trend line per boat to help identify patterns:
 
-- **Linear trend** — a weighted regression line per boat, showing systematic drift over the full
+- **None** — no trend line.
+- **Linear** — a weighted regression line per boat, showing systematic drift over the full
   history.
-- **Sliding average** — a trailing N-finish weighted average, showing recent form relative to
-  longer history.
+- **Average** — a trailing N-finish average, showing recent form relative to longer history.
+
+Both trend lines follow the chart's divisor when a PF, RF or allocated-set column is ticked in the
+handicap calculator. Hover over a trend line to highlight that boat's points.
 
 The Variant selector controls which handicap configuration's data is shown. The "All available"
 checkbox toggles whether the boat selector shows all boats or only boats that have raced with
