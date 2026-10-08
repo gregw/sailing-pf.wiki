@@ -595,7 +595,7 @@ The **Trend** selector adds one trend line per boat to help identify patterns:
 Both trend lines follow the chart's divisor when a PF, RF or allocated-set column is ticked in the
 handicap calculator. Hover over a trend line to highlight that boat's points.
 
-**Level lines** — available when an allocated-set column is ticked as the divisor and at least two
+**Optimise** — available when an allocated-set column is ticked as the divisor and at least two
 boats have a trend line. Each boat's line level is its average over the period shown (the
 midpoint of the linear trend, or the mean of the average). Dividing by the allocated handicaps
 makes each level scale as 1/handicap, so the button adjusts that set — by the smallest relative
@@ -803,7 +803,7 @@ does not drift with boat speed: the handicaps treat fast and slow boats alike.
 **Flatten slope** — available when an allocated-set column is ticked (and the x-axis is not the
 allocated handicap itself). The weighted average slope is a linear function of the handicaps, so
 the button adjusts that set, by the smallest relative change to the handicaps, until it is 0, then
-redraws. Only boats in the races and divisions shown are changed. As with **Level lines**, there
+redraws. Only boats in the races and divisions shown are changed. As with **Optimise** on Compare Boats, there
 is no undo other than **Clear all** or reloading your handicap file.
 
 <h2 id="table-races">Races</h2>
