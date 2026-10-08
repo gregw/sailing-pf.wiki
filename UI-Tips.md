@@ -866,6 +866,25 @@ possibly due to conditions favouring one end of the fleet, or an outlier perform
 Error bars on the corrected lines (enable with the "Error bars" checkbox) show ±95% confidence
 intervals derived from the RF weight. See [Error Bars](Error-Bars) for the math.
 
+<h4 id="chart-xaxis">Division Charts › X-axis</h4>
+
+The race, series and Compare Boats division charts place each boat at 1/factor across the chart,
+so faster boats are on the left. The **X-axis** selector picks the factor:
+
+- **---** — each line at its own factor: PF corrected at 1/PF, RF corrected at 1/RF, elapsed at
+  1/BCF. Corrected lines should be level and the elapsed line straight.
+- **PF** / **RF** — every line against the boat's PF or RF, fixed before the race. A level
+  corrected line means fair handicaps; a slope means a bias between faster and slower boats. Use
+  these (or Allocated) to judge fairness.
+- **BCF** — against how each boat actually sailed that race. A boat's BCF is par time ÷ its
+  elapsed time, so 1/BCF is just its elapsed time rescaled. The elapsed line is then exactly
+  straight, but corrected lines slope **up** by construction: a boat that sailed badly is both
+  further right and higher, because the same bad night is in both its x and its corrected time.
+  Their slope therefore says nothing about fairness, which is why the series **Optimise** button is
+  disabled on this axis and the slope summary carries a warning.
+- **Allocated** — against the focused allocated handicap set; lines corrected by those handicaps
+  should be level if they suit the race.
+
 <h2 id="concepts">Concepts</h2>
 
 <h3 id="speed-factor">Speed Factor</h3>
