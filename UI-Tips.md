@@ -793,14 +793,14 @@ typical of the shared races.
 Individual race series imported from SailSys, TopYacht, and BWPS. A single series may have
 multiple races.
 
-<h4 id="series-chart-trend">Series Chart › Linear trend and Flatten slope</h4>
+<h4 id="series-chart-trend">Series Chart › Linear trend and Optimise</h4>
 
 **Linear trend** adds a least-squares trend line for every race line shown, fading the race lines
 so the trends stand out. A line under the chart title gives each dataset's **weighted average
 trend slope** — each race weighted by its number of boats. A slope near 0 means corrected time
 does not drift with boat speed: the handicaps treat fast and slow boats alike.
 
-**Flatten slope** — available when an allocated-set column is ticked (and the x-axis is not the
+**Optimise** — available when an allocated-set column is ticked (and the x-axis is not the
 allocated handicap itself). The weighted average slope is a linear function of the handicaps, so
 the button adjusts that set, by the smallest relative change to the handicaps, until it is 0, then
 redraws. Only boats in the races and divisions shown are changed. As with **Optimise** on Compare Boats, there
