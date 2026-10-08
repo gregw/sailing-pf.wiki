@@ -656,11 +656,15 @@ minimal hand-written file only needs a handicap plus a sail number or name:
 ```
 
 **Loading boats, not just handicaps (Compare Boats only).** If the Compare Boats table is empty
-when you load a file, every row with a `boatId` adds that boat to the comparison, then any
-handicaps are applied. So a file of `boatId`s with no handicaps is a quick way to load a saved set
-of boats. Rows without a `boatId` are skipped in this mode — a sail number or name alone is not
-enough to add a boat. Once the table has boats, a file only matches into them, as on the race and
-series pages, which never add boats from a file.
+when you load a file, its boats are added to the comparison, then any handicaps are applied. A row
+with a `boatId` adds that boat; a row with only a `sailno` and/or `name` is looked up — sail number
+and name, then sail number alone, then name alone, each of which must match exactly one boat. Rows
+that match no boat (or more than one) are listed as "not found" in the status line. So a file
+without handicaps is a quick way to load a set of boats. Once the table has boats, a file only
+matches into them, as on the race and series pages, which never add boats from a file.
+
+`variant` accepts the usual spellings — `nonspin`, `NS`, `Non-Spinnaker`, `2H`, `double handed`
+and so on — as well as `spin`, `nonSpin` and `twoHanded`.
 
 ```json
 [
