@@ -896,7 +896,7 @@ so faster boats are on the left. The **X-axis** selector picks the factor:
   further right and higher, because the same bad night is in both its x and its corrected time.
   Their slope therefore says nothing about fairness, which is why the series **Optimise** button is
   disabled on this axis and the slope summary carries a warning.
-- **Allocated** — against the focused allocated handicap set; lines corrected by those handicaps
+- **Allocated** — against the ticked (or last ticked) allocated handicap set; lines corrected by those handicaps
   should be level if they suit the race.
 
 <h2 id="concepts">Concepts</h2>
