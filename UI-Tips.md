@@ -16,6 +16,20 @@ top navigation:
 See [Project Description](Project-Description) for goals and architecture, and
 [Processing Pipeline](Processing-Pipeline) for the end-to-end pipeline.
 
+<h4 id="share">Sharing a view</h4>
+
+The **Share** button at the right of the top navigation copies a link to what you are looking at.
+On the Boats, Designs, Clubs, Series and Races pages the link keeps the search or filter, the
+sort column and direction, the filter tickboxes, the open row (with its race or series chart
+division), the ticked rows, the chart settings and the handicap calculator's allocated handicaps.
+On Compare Boats and Compare Designs it keeps the boats or designs compared, their chart controls
+and the calculator's handicaps. Other pages share their address as is.
+
+For example: on Boats, sort by PP descending, click the top boat, then Share — the link opens Boats
+sorted the same way with that boat's details shown. Opening a link applies its settings once; the
+settings are then removed from the address bar, so later changes are not undone by a refresh. Links
+that carry allocated handicaps can be long.
+
 <h2 id="page-tasks">Tasks</h2>
 
 Controls data import and processing. Tasks are listed in the order they run during a scheduled
