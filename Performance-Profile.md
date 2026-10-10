@@ -146,37 +146,44 @@ descriptor of performance.
 
 ### 4. Chaotic
 
-**What it measures:** whether large performance variations occur on chaotic fleet days
-(excusable) or on calm fleet days (intrinsic boat/crew issues).
+**What it measures:** whether a boat's performance variations occur in **disorderly** races
+(excusable — the rest of the fleet also strayed from its handicaps, so the conditions explain
+it) or in **orderly** races (intrinsic boat/crew issues — the rest of the fleet finished close
+to its handicaps, in the expected order). It measures the *pattern* of the boat's errors,
+independent of how large they are; Consistency measures their size.
 
-**Derivation:** percentile rank of a *mean squared residual weighted inversely by fleet
-dispersion* (lower = better). Each race's contribution is
+**Derivation:** percentile rank of the boat's **orderly-race share of error** (lower = better):
 
 ```
-weight_i = 1 / (dispersion_i + 0.01)        # dispersion = weighted IQR of corrected times / T₀
-penalty  = Σ(weight_i × r_i²) / Σ(weight_i)
+spread_i = IQR of the OTHER boats' residuals in race i's division
+           (leave-one-out: a boat's own bad race never makes its division look disorderly)
+orderly  = Σ (w_i / (spread_i + 0.01)) × r_i²  /  Σ (w_i / (spread_i + 0.01))
+plain    = Σ w_i × r_i²  /  Σ w_i
+ratio    = orderly / plain
 ```
 
-Calm days (low dispersion → high weight) make large residuals very expensive; chaotic
-days (high dispersion → low weight) excuse them.
+`orderly` weights each race by how orderly the rest of the fleet was; `plain` weights them all
+alike. Their ratio is low when the boat's errors come in disorderly races, and high when they
+come in orderly ones. Because the size of the errors cancels out, the spoke is essentially
+independent of Consistency (correlation across the fleet ≈ 0, down from ≈ 0.9 when this spoke
+was a dispersion-weighted mean squared residual).
 
-This produces the following ranking, from best to worst:
+It also judges a very consistent boat on the little error it does have: if its one bad race was
+an orderly one, that race dominates its ratio, so a consistent boat is punished clearly for any
+chaos of its own.
 
-1. **Small residual on a chaotic day** — small × small contribution → very low penalty (best)
-2. **Large residual on a chaotic day** — small × large contribution → moderate penalty
-3. **Large residual on a calm day** — large × large contribution → very high penalty (worst)
+Small samples are noisy, so the ratio is shrunk towards the fleet's median ratio:
+`(n × ratio + 5 × median) / (n + 5)` for a boat with n qualifying races. (The median rather
+than 1, because errors are naturally larger in disorderly races, so the typical ratio is
+below 1.)
 
-Small residuals on calm days are also rewarded (small × large contribution is small),
-so a boat that is simply consistent in all conditions does well too. The spoke
-specifically penalises a boat whose worst races happen on the days when the rest of
-the fleet was sailing predictably.
+A race counts only if at least 3 other boats in its division have residuals; boats with fewer
+than 5 such races receive a score of 0.
 
-Boats with fewer than 5 races that have dispersion data receive a score of 0.
-
-**Interpretation:** a high Chaotic score does not mean the boat is fast; it means
-that when the boat underperforms, there is usually a fleet-wide reason. Combined with
-high Consistency this is the ideal — the boat is reliable, and its rare off days happen
-in universally difficult races.
+**Interpretation:** a high Chaotic score does not mean the boat is fast or consistent; it
+means that when the boat underperforms, there is usually a fleet-wide reason. Combined with
+high Consistency this is the ideal — the boat is reliable, and its rare off days happen in
+universally difficult races.
 
 ---
 
@@ -240,8 +247,9 @@ primary insight; the number is a convenience summary for sorting and comparison.
 A boat must have at least **3 distinct races** in the last 12 months to appear in the
 fleet ranking at all. Below this threshold no spoke scores are shown.
 
-The Chaotic spoke additionally requires **5 races with dispersion data** (boat
-residual paired with the fleet's race-day dispersion); below this it scores 0.
+The Chaotic spoke additionally requires **5 races in divisions with at least 3 other
+boats** (so the rest of the fleet's spread can be measured without the boat); below this it
+scores 0.
 
 ---
 
