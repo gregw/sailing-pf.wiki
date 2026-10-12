@@ -880,6 +880,10 @@ possibly due to conditions favouring one end of the fleet, or an outlier perform
 Error bars on the corrected lines (enable with the "Error bars" checkbox) show ±95% confidence
 intervals derived from the RF weight. See [Error Bars](Error-Bars) for the math.
 
+**Invert axes** (ticked by default, on both the race and series charts) reverses both axes, so
+faster boats are on the right and better (shorter) times are at the top. Untick it for the
+conventional orientation; the choice is remembered for the session and kept in share links.
+
 <h4 id="chart-xaxis">Division Charts › X-axis</h4>
 
 The race, series and Compare Boats division charts place each boat at 1/factor across the chart,
