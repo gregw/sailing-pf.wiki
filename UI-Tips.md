@@ -34,7 +34,7 @@ that carry allocated handicaps can be long.
 
 Controls data import and processing. Tasks are listed in the order they run during a scheduled
 run, which matters: *analysis* requires races to be imported first; *reference-factors* requires
-analysis; *hpf-optimise* requires reference factors. Any task can also be run individually on
+analysis; *pf-optimise* requires reference factors. Any task can also be run individually on
 demand. Scheduling is configured by day-of-week and time-of-day, and runs all "in schedule" tasks
 sequentially.
 
@@ -44,8 +44,8 @@ The task list shows all available import and processing tasks. Tasks are run in 
 during a scheduled run, which is significant: later tasks depend on the output of earlier ones.
 The full dependency chain is:
 
-*sailsys-races / orc / ams / topyacht / bwps → analysis → reference-factors → build-indexes →
-hpf-optimise*
+*sailsys / orc / ams / topyacht / bwps → analysis → reference-factors → build-indexes →
+pf-optimise*
 
 Any task can also be triggered individually. The status column updates in real time during a run.
 A "Stop schedule" button appears while a schedule is in progress.
@@ -63,9 +63,11 @@ the local store (always fast).
 
 <h3 id="col-importer-run">Tasks › Run</h3>
 
-Click to run the task immediately, regardless of schedule. For *sailsys-races*, an optional
-starting race ID field allows resuming from a specific ID rather than scanning forward from the
-last processed ID — useful after a gap in collection.
+Click to run the task immediately, regardless of schedule.
+
+<h3 id="col-importer-last-run">Tasks › Last Run</h3>
+
+Local time at which the task last started; — if it has never run.
 
 <h3 id="col-importer-in-schedule">Tasks › In Schedule</h3>
 
@@ -77,9 +79,9 @@ scheduled runs but can still be triggered manually.
 Tick to run this task automatically each time the server starts. Useful for tasks like
 *build-indexes* which are fast and keep in-memory state fresh after a restart.
 
-<h3 id="task-sailsys-races">Task: Import SailSys Races</h3>
+<h3 id="task-sailsys">Task: Import SailSys Races</h3>
 
-Fetches race results from the SailSys API, scanning forward from the configured start ID. Imports
+Fetches the SailSys events configured on each club (Clubs → Edit → SailSys events). Imports
 race metadata, divisions, finishers, elapsed times, and certificates inferred from the handicap
 used for scoring (`handicapCreatedFrom`). Supports a local file cache for bulk re-processing
 without network calls.
@@ -135,7 +137,7 @@ boat IDs. These indexes are volatile (lost on server restart) and must be rebuil
 import that adds new boats or races. The task is fast (<1 second) and is typically ticked "on
 start".
 
-<h3 id="task-hpf-optimise">Task: PF Optimise</h3>
+<h3 id="task-pf-optimise">Task: PF Optimise</h3>
 
 Runs the Alternating Least Squares (ALS) optimisation to produce Performance Factors
 for all boats in the database. The optimisation solves jointly for:
@@ -148,6 +150,19 @@ weighted by RF confidence. The outer loop recomputes entry weights from residual
 down-weighting) and re-runs the inner ALS until weights stabilise. See
 [Processing Pipeline](Processing-Pipeline) steps 13–19 for the full mathematical
 description.
+
+<h3 id="task-save-database">Task: Save Database</h3>
+
+Flushes the data store to disk, rewrites `admin.yaml`, and prunes the user requests log.
+
+<h3 id="task-clear-cache-orc">Task: Clear ORC Cache</h3>
+
+Deletes the cached ORC downloads (`cache/orc`), so the next ORC import fetches everything afresh.
+
+<h3 id="task-clear-cache-sailsys">Task: Clear SailSys Cache</h3>
+
+Deletes the cached SailSys responses (`cache/sailsys`) — including cached errors, which otherwise
+keep a series from being fetched again.
 
 <h3 id="configuration">Schedule &amp; Configuration</h3>
 
@@ -173,7 +188,7 @@ been imported but you want to lock to the current year, or when testing with his
 <h3 id="hpf-params">PF Parameters</h3>
 
 These parameters control the ALS optimisation algorithm. Changes take effect on the next run of
-the *hpf-optimise* task. The PF Run Quality panel on the Analysis page shows whether the current
+the *pf-optimise* task. The PF Run Quality panel on the Analysis page shows whether the current
 settings achieve convergence and what fit quality results.
 
 <h4 id="config-pf-lambda">Lambda (Regularisation)</h4>
@@ -340,13 +355,13 @@ A proportional bar showing the effective density of training observations near t
 Values near the centre of the training range have high weight; values at the extremes
 (extrapolations) have lower weight and should be treated with more caution.
 
-<h3 id="hpf-quality">PF Run Quality</h3>
+<h3 id="pf-quality">PF Run Quality</h3>
 
 Summary statistics from the most recent PF optimisation run, displayed on the Analysis page.
 These help assess whether the current configuration is appropriate and whether the results can
-be trusted. All statistics are from the last completed run of *hpf-optimise*.
+be trusted. All statistics are from the last completed run of *pf-optimise*.
 
-<h4 id="hpf-quality-convergence">Convergence</h4>
+<h4 id="pf-quality-convergence">Convergence</h4>
 
 Whether both the inner ALS loop and the outer reweighting loop converged within their allowed
 iteration limits. Non-convergence means the solution may be suboptimal:
@@ -355,27 +370,27 @@ iteration limits. Non-convergence means the solution may be suboptimal:
 - **Outer did not converge** — increase Max Outer Iterations, raise Outer Convergence Threshold,
   or reduce Outer Damping Factor to damp oscillations.
 
-<h4 id="hpf-quality-scale">Scale</h4>
+<h4 id="pf-quality-scale">Scale</h4>
 
 The number of boats, race divisions, and individual race entries used in the optimisation.
 Larger numbers generally mean more reliable results. If the counts are much lower than expected,
 check that *build-indexes* has run after the most recent import.
 
-<h4 id="hpf-quality-fit">Fit Quality</h4>
+<h4 id="pf-quality-fit">Fit Quality</h4>
 
 Median absolute residual and spread (IQR of residuals) across all race entries. Residuals are
 in log space; a median absolute residual of 0.02 means the typical entry's elapsed time differs
 from the model by about 2%. Lower values indicate a better fit. High spread suggests either
 highly variable race conditions or a dataset with many outlier races.
 
-<h4 id="hpf-quality-outliers">Outliers</h4>
+<h4 id="pf-quality-outliers">Outliers</h4>
 
 The number of entries assigned reduced weight due to large residuals, and the number of race
 divisions with high internal spread (IQR/T₀ above threshold). These are down-weighted rather
 than excluded, so they still contribute to the optimisation but with less influence. A high
 outlier count may indicate noisy source data or an Outlier K setting that is too permissive.
 
-<h4 id="hpf-quality-confidence">Confidence</h4>
+<h4 id="pf-quality-confidence">Confidence</h4>
 
 Median boat confidence score across all boats in the optimisation, reflecting the quantity and
 quality of race data per boat. A score near 1.0 means most boats have well-supported PF
@@ -408,6 +423,10 @@ Australian state or territory: NSW, VIC, QLD, WA, SA, ACT, TAS, or NT.
 
 Number of boats in the database whose home club is this club. Click to filter the Boats tab to
 show only those boats.
+
+<h4 id="col-club-series">Clubs › Series</h4>
+
+Number of series run by this club. Click to show them in the Series table.
 
 <h4 id="col-club-races">Clubs › Races</h4>
 
@@ -469,7 +488,7 @@ Weight reflects confidence: 1.0 = derived directly from a certificate in the tar
 = inferred via multi-hop conversion, design-level aggregation, or race co-participation propagation.
 See the colour scale: green = weight close to 1.0, red = low weight.
 
-<h4 id="col-boat-hpf">Boats › PF</h4>
+<h4 id="col-boat-pf">Boats › PF</h4>
 
 The Performance Factor — the back-calculated handicap from the ALS optimisation
 averaged over all recorded race entries for this boat. The weight reflects the quantity and
@@ -544,7 +563,7 @@ certificate in the target year and degrades through each source of uncertainty:
 The weight is treated as inversely proportional to variance in log space. See
 [Error Bars](Error-Bars) for the full derivation.
 
-<h4 id="col-ref-gen">Reference Factors › Gen</h4>
+<h4 id="col-rf-gen">PF Detail › Gen</h4>
 
 Generation: how many propagation or combination steps removed from a direct certificate.
 Generation 0 = direct certificate (or one-hop graph conversion from a direct certificate).
@@ -552,41 +571,41 @@ Generation 1+ = race co-participation propagation, design combination, or cross-
 derivation; each step increments the generation by 1. Higher generations carry more uncertainty
 and lower weights.
 
-<h4 id="table-hpf-detail">PF Detail Table</h4>
+<h4 id="table-pf-detail">PF Detail Table</h4>
 
 Shows the optimised Performance Factor for each variant alongside the corresponding
 Reference Factor, for easy comparison. The columns mirror the PF summary on the Boat Comparison
 page.
 
-<h4 id="col-hpf-variant">PF Detail › Variant</h4>
+<h4 id="col-pf-variant">PF Detail › Variant</h4>
 
 Spin, Non-Spin, or Two-Handed — matching the RF variant. PF is computed separately for each
 variant using only races run under that handicap configuration.
 
-<h4 id="col-hpf-rf">PF Detail › RF</h4>
+<h4 id="col-pf-rf">PF Detail › RF</h4>
 
 The Reference Factor for this variant — the certificate-derived anchor value. See
 [Reference Factors › Value](#col-ref-value).
 
-<h4 id="col-hpf-value">PF Detail › PF</h4>
+<h4 id="col-pf-value">PF Detail › PF</h4>
 
 The Performance Factor — the back-calculated handicap from the ALS optimisation. A
 value close to RF means the boat's race history is consistent with its measurement certificate.
 A persistent gap may indicate the certificate is stale, the boat has been modified, or the fleet
 it races against has systematically drifted.
 
-<h4 id="col-hpf-weight">PF Detail › PF Weight</h4>
+<h4 id="col-pf-weight">PF Detail › PF Weight</h4>
 
 Confidence weight for the PF estimate, derived from the number and quality of contributing race
 entries. More races and more consistent results yield higher weight.
 
-<h4 id="col-hpf-delta">PF Detail › Delta</h4>
+<h4 id="col-pf-delta">PF Detail › Delta</h4>
 
 PF minus RF in the same units. Near zero = race history is consistent with the certificate.
-Positive delta = the boat races slower than the certificate predicts (PF > RF). Negative delta
-= the boat races faster (PF < RF). Large deltas on high-weight boats are worth investigating.
+Positive delta = the boat races faster than its certificate predicts (PF > RF). Negative delta
+= it races slower (PF < RF). Large deltas on high-weight boats are worth investigating.
 
-<h4 id="col-hpf-races">PF Detail › Races</h4>
+<h4 id="col-pf-races">PF Detail › Races</h4>
 
 Number of race division entries contributing to this PF estimate. More races generally means
 higher confidence, but consistency across races matters more than sheer count.
@@ -679,6 +698,12 @@ On the Design Comparison page, two suggestions are shown:
   both designs have strong certificate coverage.
 - **By best fit** — applies the direct linear fit from the scatter plot. More accurate when the
   designs race very differently from IRC expectations, or when the RF ratio is poorly calibrated.
+
+Each allocated-handicap column has **−** / **+** buttons that scale all its handicaps by 1%,
+keeping the ratios between them. With two or more columns, **Equalise** scales each column the
+same way so its average equals the ticked column's (the first column's, if none is ticked) —
+averaged over the boats shown that have a value in both — so sets from different sources can be
+compared on the same level.
 
 <h4 id="calc-load-file">Loading Handicaps from a File</h4>
 
@@ -797,6 +822,12 @@ Design-level IRC-equivalent RF aggregated across all certificated boats of this 
 [Boats › RF](#col-boat-rf) for weight interpretation. A design RF is only as reliable as the
 certificate data available for boats of this class.
 
+<h4 id="col-design-rf-spin">Designs › RF Spin / RF No-Spin / RF 2-Handed</h4>
+<a id="col-design-rf-nospin"></a><a id="col-design-rf-2handed"></a>
+
+The design RF for each variant, on the target-year IRC scale. Colour shows confidence: green high,
+red low. — means no boat of the design has a factor for that variant.
+
 <h4 id="ignored-design">Designs › Ignored</h4>
 
 The design is a nonsense one (e.g. "yacht" or "d1") and is treated as if there was no design.
@@ -848,6 +879,36 @@ typical of the shared races.
 
 Individual race series imported from SailSys, TopYacht, and BWPS. A single series may have
 multiple races.
+
+<h4 id="col-series-club">Series › Club</h4>
+
+The club that ran the series. Click to filter the Series table by this club.
+
+<h4 id="col-series-name">Series › Name</h4>
+
+The series name, as given by the source.
+
+<h4 id="col-series-type">Series › Type</h4>
+
+**Spin**, **NS**, **2H**, **Mixed** or **unknown**. The type overrides each entry's own variant:
+
+- **NS** — every entry is non-spinnaker.
+- **Spin** — every entry is spin, except two-handed divisions (which stay 2H).
+- **2H** — spin entries become 2H; NS entries stay NS.
+- **Mixed / unknown** — each entry keeps its own flag.
+
+No-spinnaker designs are never upgraded to Spin or 2H. *Italic* means the type was guessed from the
+series name rather than set (Edit the series to set it). When filtering for Unknown, the bracket
+shows what the entries actually are.
+
+<h4 id="col-series-first">Series › First / Last</h4>
+<a id="col-series-last"></a>
+
+Dates of the first and last races in the series.
+
+<h4 id="col-series-races">Series › Races</h4>
+
+Number of races in the series. Click to show them in the Races table.
 
 <h4 id="series-chart-trend">Series Chart › Linear trend and Optimise</h4>
 
