@@ -968,6 +968,29 @@ Excluded races are not used in PF calculations. Individual races can be excluded
 are known to be unreliable (e.g. abandoned race, severe weather split affecting only part of the
 fleet).
 
+<h4 id="race-duplicates">Races › Same race imported more than once</h4>
+
+The same physical race is often imported several times: scored in two series (club
+championship and pointscore, a female-helm subset of a twilight), under two clubs (a combined
+clubs series), or from both SailSys and TopYacht. Two races on the same day are treated as
+copies when they share at least two boats and at least 90% of those have identical elapsed
+times, to the second.
+
+Each boat's result then counts **once**: in the copy where its division has the most finishers.
+In the other copies it is *reference-only* — it still helps set that division's reference time,
+so a boat that is only in the smaller copy is measured against the boats it raced, but it does not
+count again in the boat's PF, confidence, race count, performance profile or comparison charts.
+The race chart shows "Same race as …" with links to the other copies.
+
+If the copies disagree on a boat's variant (spin / non-spinnaker / two-handed):
+
+- a variant set by the race — its series type or division name — is believed over the boat's own
+  flag;
+- two such variants that disagree are an error (in the server log), and the copies count
+  separately;
+- when none is set by the race, the copy with the most boats of the same variant in the boat's
+  division decides (a warning in the log).
+
 <h3 id="chart-division">Race Division Chart</h3>
 
 Shows the elapsed time and corrected times for each finisher in the selected division, plotted
