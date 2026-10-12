@@ -666,6 +666,10 @@ The **Trend** selector adds one trend line per boat to help identify patterns:
 - **Linear** — a weighted regression line per boat, showing systematic drift over the full
   history.
 - **Average** — a trailing N-finish average, showing recent form relative to longer history.
+  Each finish counts by its weight, so a result the optimiser has down-weighted as an outlier
+  (a faint dot, or ×) barely moves the line. With **best k of N**, the N − k lowest factors (the
+  worst races) in each window are left out. The line starts from the boat's PF (RF for designs),
+  as if the boat had N finishes at that level before its first one.
 
 Both trend lines follow the chart's divisor when a PF, RF or allocated-set column is ticked in the
 handicap calculator. Hover over a trend line to highlight that boat's points.
