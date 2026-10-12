@@ -176,7 +176,7 @@ These parameters control the ALS optimisation algorithm. Changes take effect on 
 the *hpf-optimise* task. The PF Run Quality panel on the Analysis page shows whether the current
 settings achieve convergence and what fit quality results.
 
-<h4 id="config-hpf-lambda">Lambda (Regularisation)</h4>
+<h4 id="config-pf-lambda">Lambda (Regularisation)</h4>
 
 The regularisation strength λ controls how strongly each boat's PF is pulled toward its
 Reference Factor. The per-boat pull is weighted by that boat's RF confidence weight, so
@@ -188,26 +188,26 @@ well-certificated boats are anchored more tightly than those relying on propagat
 - Higher λ — stronger trust in certificates over race results. Increase if PF values drift far
   from certificates for well-certificated boats.
 
-<h4 id="config-hpf-convergence">Convergence Threshold</h4>
+<h4 id="config-pf-convergence">Convergence Threshold</h4>
 
 Inner loop convergence criterion. The ALS inner loop stops when the maximum change in any
 log(PF) across a single iteration falls below this value. Default ~0.0001. Smaller = tighter
 solution but more iterations per outer cycle. Increase if inner convergence is very slow;
 decrease for maximum precision.
 
-<h4 id="config-hpf-max-inner">Max Inner Iterations</h4>
+<h4 id="config-pf-max-inner">Max Inner Iterations</h4>
 
 Maximum number of ALS iterations (alternating T₀ solve then PF solve) per outer reweighting
 cycle. Increase if the quality report shows "inner loop did not converge". Typical convergence
 occurs within 20–50 iterations for well-conditioned problems.
 
-<h4 id="config-hpf-max-outer">Max Outer Iterations</h4>
+<h4 id="config-pf-max-outer">Max Outer Iterations</h4>
 
 Maximum number of outlier reweighting cycles. Each outer cycle: recomputes entry weights from
 current residuals, then re-runs the inner ALS to convergence. Typically 3–5 outer iterations
 suffice. Increase if the quality report shows "outer loop did not converge".
 
-<h4 id="config-hpf-outlier-k">Outlier K (IQR Multiplier)</h4>
+<h4 id="config-pf-outlier-k">Outlier K (IQR Multiplier)</h4>
 
 Controls the aggressiveness of outlier down-weighting via a Cauchy weight function. An entry
 with residual magnitude greater than k × IQR is treated as an outlier and assigned reduced
@@ -215,7 +215,7 @@ weight (but never excluded entirely). Default ~2.0. Lower = more aggressive supp
 for noisy datasets); higher = more permissive (useful when the fleet is homogeneous and outliers
 are genuine).
 
-<h4 id="config-hpf-asymmetry">Asymmetry Factor</h4>
+<h4 id="config-pf-asymmetry">Asymmetry Factor</h4>
 
 Extra penalty multiplier applied to entries where the boat finished faster than the model
 predicts (negative residuals). Reflects the asymmetry principle: it is essentially impossible
@@ -227,7 +227,7 @@ Default ~1.5 means unexpectedly fast entries are down-weighted 1.5× harder than
 slow entries. Higher values are more conservative about crediting apparently outstanding
 performances.
 
-<h4 id="config-hpf-outer-damping">Outer Damping Factor</h4>
+<h4 id="config-pf-outer-damping">Outer Damping Factor</h4>
 
 Blend fraction for weight updates between outer reweighting cycles (0–1). The updated weight is
 a blend of the previous weight and the weight recomputed from current residuals:
@@ -235,12 +235,54 @@ a blend of the previous weight and the weight recomputed from current residuals:
 cost of slower convergence. Default 0.5. Set to 1.0 for no damping (may oscillate on
 poorly-conditioned problems).
 
-<h4 id="config-hpf-outer-convergence">Outer Convergence Threshold</h4>
+<h4 id="config-pf-age-half-life">Age Half-life (years)</h4>
+
+Older results count less when fitting a boat's PF and when propagating an RF from races. A
+result counts **0.5^(age / half-life)**, where its age is measured back from the **boat's own most
+recent race** in that variant — not from today — so a boat that has not raced for some years keeps
+its last results at full weight rather than fading to nothing.
+
+With the default of **2 years**, a result 2 years older than the boat's latest counts half, 4 years
+older a quarter, and 5 years older about 0.18. The PF is meant for setting a season's initial
+handicaps, so it deliberately reflects a boat's established capability rather than its latest
+form: after a long break, a boat's first few new results move its PF only gradually (about a
+season of new racing to outweigh a full old season). A boat that was materially changed is better
+split deliberately (an alias or design override with dates) than chased by a shorter half-life.
+
+Only each boat's own PF update and its PF confidence are decayed — not the division par times
+(T₀), since each boat's decay depends on its own latest race. Decay also means fewer *effective*
+results per boat, so PFs carry slightly more noise. **0** turns age decay off.
+
+<h4 id="config-pf-outer-convergence">Outer Convergence Threshold</h4>
 
 Outer loop convergence criterion — maximum allowed change in any entry weight between consecutive
 outer cycles. Default 0.01. Increase (e.g. to 0.3) if the outer loop consistently fails to
 converge within the allowed iterations; this trades precision for tractability. Decrease for
 tighter convergence at the cost of more outer cycles.
+
+<h4 id="config-pf-outer-pf-convergence">Outer PF Convergence Threshold</h4>
+
+The outer loop also stops when the largest change in any boat's log PF between cycles is below this.
+PFs are the optimiser's actual output, so converging on PF stability is at least as meaningful as
+converging on weight stability — in practice, with damping, the weight change rarely falls below its
+own threshold and this is what ends the run. Default 0.001; typical range 0.0001–0.05.
+
+<h4 id="config-pf-log-diagnostics">Log Outer Diagnostics</h4>
+
+When enabled, each outer cycle logs the five results whose weights changed most and the five boats
+whose PFs moved most — useful for diagnosing a run that keeps cycling without settling. Off by
+default; turn it on for one run and off again.
+
+<h4 id="config-pf-dubious-factor">Dubious Factor</h4>
+
+A boat whose PF is above this begins a linear ramp of its results' weights towards zero, so very
+fast boats (which sit at the tail of the handicap range and distort the analysis) count for less.
+Default 1.5.
+
+<h4 id="config-pf-max-factor">Max Factor</h4>
+
+A boat whose PF is at or above this gets zero weight on its results, excluding it from the analysis
+entirely. Must be greater than the Dubious Factor; between the two, weights ramp linearly. Default 2.0.
 
 <h2 id="page-analysis">Analysis</h2>
 
