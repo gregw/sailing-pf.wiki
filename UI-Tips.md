@@ -901,7 +901,7 @@ The series name, as given by the source.
 - **2H** — spin entries become 2H; NS entries stay NS.
 - **Mixed / unknown** — each entry keeps its own flag.
 
-No-spinnaker designs are never upgraded to Spin or 2H. *Italic* means the type was guessed from the
+Boats of a no-spinnaker design are always NS, whatever the series type. *Italic* means the type was guessed from the
 series name rather than set (Edit the series to set it). When filtering for Unknown, the bracket
 shows what the entries actually are.
 
