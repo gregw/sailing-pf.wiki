@@ -334,6 +334,24 @@ The regularisation term is essential for full-fleet scope: without it, the solut
 
 ---
 
+### Alternative: Simulated Annealing (`pf-anneal`, `PfAnnealer`)
+
+A second optimiser runs on the same problem (`PfProblem`) for comparison only. Its result is never
+merged into the live PFs. It minimises an explicit energy (`PfScore`):
+
+```
+E = Σ_d Σ_{i∈d} wᵢ (xᵢ − x̄_d)²  +  λ Σ_{b,v} rfW_bv (log PF_bv − log RF_bv)²,   xᵢ = log elapsed + log PF
+```
+
+Here wᵢ = RF weight × age decay × Cauchy outlier weight × fast-boat ramp. Each move perturbs a random subset of
+boat-variant PFs by Gaussian steps and is accepted by the Metropolis rule. Each division's T₀ is
+its weighted mean (the exact minimiser), maintained through running sums. Temperature cools
+geometrically and the step size scales with √T. Outlier weights are refreshed between stages, and the
+lowest-energy stage is kept. The ALS result is scored with the same `PfScore`, and the Analysis
+page shows the two side by side.
+
+---
+
 ### Step 20: Output
 
 For each boat in the optimisation scope, emit:

@@ -397,6 +397,41 @@ quality of race data per boat. A score near 1.0 means most boats have well-suppo
 estimates; a low median score means many boats have few races or highly variable results.
 Individual boat confidence scores are shown in the PF Detail table.
 
+<h3 id="pf-compare">PF Optimiser Comparison</h3>
+
+Compares the last *pf-optimise* run (alternating least squares) with the last *pf-anneal* run
+(simulated annealing). Both are scored on the same measure, so the lower figure fits the races
+better. *pf-anneal* is for comparison only and never changes the live PFs.
+
+The measure is the weighted variance of corrected times within each race division, taken in log
+space so a long race counts the same as a short one, plus a penalty for each PF's distance from
+the boat's reference factor (λ × RF weight × (log PF − log RF)²). An entry's weight is its RF
+confidence × age decay × outlier down-weight × fast-boat ramp, so a breakdown or a wrong-course
+result has little influence. Bigger divisions count for more.
+
+<h4 id="pf-compare-spread">Corrected-time spread</h4>
+
+The square root of the weighted variance: the typical difference, as a percentage, between a
+boat's corrected time and its division's average. This is the headline comparison.
+
+<h4 id="pf-compare-variance">Weighted variance</h4>
+
+The variance term divided by the total entry weight, so runs over different amounts of data are
+comparable.
+
+<h4 id="pf-compare-energy">Energy</h4>
+
+Variance term + RF term: the single number *pf-anneal* minimises. An optimiser can lower the
+variance by moving PFs far from their RFs, so read the two terms together.
+
+<h4 id="pf-compare-rf">RF term</h4>
+
+How far the PFs moved from the reference factors, weighted by RF confidence and λ (*pfLambda*).
+
+The annealer's settings are under `pfAnneal:` in `admin.yaml`: `subsetFraction` (share of PFs
+nudged per move), `stepSize` (log step at the start temperature), `coolingRate`,
+`movesPerTemperature`, `maxStages`, `minTemperatureRatio` and `seed`.
+
 <h2 id="table-clubs">Clubs</h2>
 
 Sailing clubs from which data has been imported. The club ID is the club's website domain, chosen
