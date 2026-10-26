@@ -81,7 +81,7 @@ ambiguous. For any single race result, we do not know:
   management. No single factor applies equally to all.
 - **Extraordinary events** — a boat that breaks a halyard, fouls a mooring, or is becalmed in
   a localised hole looks poor against its history. Weather and tide gates can split a fleet so
-  that half the boats experience entirely different conditions from the other half.
+that half the boats experience entirely different conditions from the other half.
 - **Crew and configuration** — a boat racing short-handed, with a pickup crew, with the sails
   from the wrong season, or with an owner learning the boat will look different from the same
   hull sailed by a skilled regular crew. We cannot distinguish boat speed from crew speed from
