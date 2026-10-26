@@ -194,7 +194,7 @@ every boat reachable via race co-participation has spin and/or nonSpin factors.
 
 After race propagation converges, aggregate all boat-level RFs to design level using
 `Factor.aggregate`. This produces a `ReferenceFactors` per design from all boats of that
-class that have a factor. Running this once after convergence (rather than inside the
+class that have a factor, except boats ticked **Modified** (see below). Running this once after convergence (rather than inside the
 loop) ensures the design factors reflect a stable, fully-propagated set of boat RFs.
 
 ---
@@ -211,6 +211,8 @@ accumulation increases confidence while disagreement penalises weight:
   authoritative.
 - A boat with **no RF** for a variant but whose design has one adopts the design factor
   directly (replacing the former design-fallback step).
+- A boat ticked **Modified** is not pulled toward the design; it only adopts the design factor
+  for a variant it has no RF for.
 
 ---
 
@@ -220,6 +222,33 @@ For any boat that has one variant's IRC-equivalent RF but is missing another, de
 missing variant by traversing the ConversionGraph's cross-variant edges (e.g. nonSpin → spin,
 spin → twoHanded). Covers boats whose RF came entirely from race propagation or design
 combination and therefore never had the cert-based cross-variant pass applied to them.
+
+---
+
+### One-Design Classes and Modified Boats
+
+Two flags in `design.yaml`, set from the design and boat edit panels:
+
+- **One design** (`oneDesign:`, a list of design ids) — the boats of the class are identical, so
+  after all the steps above every boat of the design takes the design RF (`applyOneDesign()`).
+  The design RF is built only from boats with a certificate-based RF when the class has any, so
+  boats whose RF comes from race results alone don't drag it. PFs still differ from boat to
+  boat: how a boat is sailed belongs in its PF, not its RF.
+- **Modified** (`modifiedBoats:`, sail number + name) — the boat is modified from its design. It
+  keeps its own RF, is not pulled toward the design RF, does not count toward the design RF
+  (or a one-design class RF), and is left out of the design's dots on the design comparison
+  page. This replaces creating a separate "… modified" design for such a boat.
+
+"… Modified" designs are folded automatically: a boat whose design id contains `modified` is
+moved to the base design — named by the design's name without "Modified" ("Farr 40 Modified" →
+Farr 40, "Magic Modified 25" → Magic 25; found through design aliases, or created) — and ticked
+Modified. This happens at startup for existing boats, on import for a modified design name, and
+when one is chosen in the boat edit panel. Design overrides naming a modified design move to the
+base design, and modified designs left with no boats are removed.
+
+The flags are keyed so they survive re-imports: designs by id, boats by sail number + name (a
+boat's id includes its design, so it changes if the design does). Changes take effect on the
+next reference-factor run.
 
 ---
 
