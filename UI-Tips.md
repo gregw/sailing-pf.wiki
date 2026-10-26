@@ -501,13 +501,13 @@ PF weight. Colour scale matches RF.
 <h4 id="col-boat-profile">Boats › Overall (Performance Profile Score)</h4>
 
 The normalised area of the performance profile hexagon — a single number in [0, 1] summarising
-how the boat compares to the active fleet across six dimensions over the last 12 months. A
+how the boat compares to the active fleet across six dimensions over the last 24 months. A
 score of 1.0 would mean the boat ranks first in the fleet on every spoke simultaneously; 0.0
 means last on every spoke. In practice most boats sit between 0.1 and 0.5. Click the boat row
 to see the full hexagon chart and per-spoke details. See [Performance Profile](#chart-profile)
 for spoke definitions.
 
-Only boats with at least 3 distinct races in the last 12 months receive a profile score. Boats
+Only boats with at least 3 distinct races in the last 24 months receive a profile score. Boats
 with fewer races are excluded from the ranking pool entirely, so the score reflects only the
 regularly active fleet.
 
@@ -616,7 +616,7 @@ higher confidence, but consistency across races matters more than sheer count.
 <h4 id="chart-profile">Performance Profile</h4>
 
 A hexagon radar chart showing how this boat compares to the active fleet across six
-fleet-relative percentile scores, each computed from the last 12 months of race data. Each spoke
+fleet-relative percentile scores, each computed from the last 24 months of race data. Each spoke
 ranges from 0 (worst in fleet) to 1 (best in fleet), where rank is relative to all boats with at
 least 3 distinct recent races. The overall score shown below the chart is the normalised polygon
 area of the hexagon (see [Boats › Overall](#col-boat-profile)).
@@ -627,7 +627,7 @@ adjacent spokes reinforce each other in the area — see
 
 | Spoke | What it measures | How it is scored |
 | --- | --- | --- |
-| **Frequency** | How much time the boat spends racing, and how broadly across the year | Percentile rank of a duration-weighted race count multiplied by a small year-spread bonus. Each distinct race contributes *(race duration / fleet-median duration)<sup>α</sup>*, where α ≈ 0.26 (a race twice as long counts 1.2× more). The total is then multiplied by *0.85 + 0.15 × min(months_active, 12) / 12*, so a boat racing in 1 month gets ≈ 0.86 and a boat racing every month gets 1.0. The bonus is deliberately small so duration-weighted race count remains the dominant contribution. Minimum 3 distinct races required to appear in the fleet ranking at all. |
+| **Frequency** | How much time the boat spends racing, and how broadly across the year | Percentile rank of a duration-weighted race count multiplied by a small year-spread bonus. Each distinct race contributes *(race duration / fleet-median duration)<sup>α</sup>*, where α ≈ 0.26 (a race twice as long counts 1.2× more). The total is then multiplied by *0.85 + 0.15 × min(months_active, 24) / 24*, so a boat racing in 1 month gets ≈ 0.86 and a boat racing in every month of the window gets 1.0. The bonus is deliberately small so duration-weighted race count remains the dominant contribution. Minimum 3 distinct races required to appear in the fleet ranking at all. |
 | **Diversity** | How broadly and how often the boat races against varied opposition | Percentile rank of a variant-weighted Σ(√encounters) score. For each distinct (opponent, variant) pair encountered in recent races, the contribution is *variant_weight × √(encounters)*, with variant weights Non-spin = 0.8, Spin = 1.0, Two-handed = 1.2 (configurable). The square root damps repeats so distinct opposition still dominates, but a boat that *frequently* races a diverse field scores higher than one with the same breadth of opposition met only once or twice. The same opponent met in two different variants counts as two pairs. |
 | **Consistency** | How tightly the residuals cluster around zero (with extra weight on fast surprises) | Percentile rank of the asymmetrically weighted mean squared residual across recent race entries (lower = better). Every race counts equally regardless of outlier status, so a boat with large residuals is correctly penalised even if those races were down-weighted in the PF optimiser.<br><br>*Asymmetric weighting:* negative residuals (boat *faster* than its PF predicted) are weighted 1.5× more than positive residuals (slower) of the same magnitude. A fast surprise suggests untapped potential and a genuinely inconsistent boat, whereas slow days are more often explained by gear, tactics or a single bad start.<br><br>*Discards:* similar to series scoring, a configurable number of most-divergent results are excluded before computing the mean. One additional result is dropped for every N distinct races sailed (default N = 11), so a boat with 11 recent races gets 1 discard, 22 races gets 2, and so on. This rewards boats with a long track record by forgiving occasional bad days. |
 | **NonChaotic** | Whether a boat's errors come in disorderly races (the rest of the fleet also strayed from its handicaps — excusable) or orderly ones (the rest of the fleet finished close to its handicaps — its own) — the pattern of its errors, independent of their size | Percentile rank of the orderly-race share of error: the boat's mean squared residual with each race weighted by 1 / (spread of the *other* boats in its division), divided by its plain mean squared residual (lower = better), shrunk towards the fleet median for small samples. Independent of Consistency, so a consistent boat's one blunder in an orderly race counts heavily. Boats with fewer than 5 races in divisions of 4+ boats score 0. See [Performance Profile](Performance-Profile#4-nonchaotic). |

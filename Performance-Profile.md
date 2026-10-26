@@ -30,14 +30,14 @@ A positive residual means it was slower.
 ## Fleet-Relative Scoring
 
 All six spokes are **fleet-relative percentile scores**: each boat is ranked within
-the active fleet (boats with at least 3 distinct races in the last 12 months) and
+the active fleet (boats with at least 3 distinct races in the last 24 months) and
 the score is the percentile rank, mapped to [0, 1]. A score of 1.0 means best in
 fleet on that spoke; 0.0 means worst.
 
 This approach makes the chart immediately legible — an average boat in every dimension
 scores 0.5 on every spoke — and means scores are self-calibrating as the fleet grows.
 
-All measures use the **last 12 months** of race data only.
+All measures use the **last 24 months** of race data only.
 
 ---
 
@@ -54,14 +54,14 @@ small year-spread bonus.
 - Each distinct race contributes *(race duration / fleet-median duration)^α* where
   α ≈ 0.26 (a race twice as long counts approximately 1.2× more).
 - The total is then multiplied by a *spread factor* derived from the number of
-  distinct calendar months in which the boat raced inside the 12-month window:
+  distinct calendar months in which the boat raced inside the 24-month window:
 
   ```
-  spread_factor = 0.85 + 0.15 × min(months_active, 12) / 12
+  spread_factor = 0.85 + 0.15 × min(months_active, 24) / 24
   ```
 
-  A boat racing in a single month gets ≈ 0.86; a boat racing every month of the year
-  gets 1.0. The bonus is deliberately small — duration-weighted race count remains the
+  A boat racing in a single month gets ≈ 0.86; a boat racing in every month of the
+  window gets 1.0. The bonus is deliberately small — duration-weighted race count remains the
   dominant contribution.
 
 **Interpretation:** a high frequency score means the boat is an active participant in
@@ -222,7 +222,7 @@ placing = 1 − (boats ahead + boats tied / 2) / (boats − 1)
 ```
 
 1.0 for first, 0.0 for last; a tie shares the places. The raw Results value is the
-**mean** placing over the boat's races in the last 12 months, so it does not depend on how
+**mean** placing over the boat's races in the last 24 months, so it does not depend on how
 often the boat races. Divisions with fewer than 3 boats with a PF are left out; a boat with
 none scores 0.
 
@@ -285,7 +285,7 @@ primary insight; the number is a convenience summary for sorting and comparison.
 
 ## Minimum Race Threshold
 
-A boat must have at least **3 distinct races** in the last 12 months to appear in the
+A boat must have at least **3 distinct races** in the last 24 months to appear in the
 fleet ranking at all. Below this threshold no spoke scores are shown.
 
 The NonChaotic spoke additionally requires **5 races in divisions with at least 3 other
