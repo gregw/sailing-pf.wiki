@@ -113,7 +113,8 @@ A boat appears at most once per division.
 
 - **ORC certificates:** `certificateNumber` is the ORC `dxtID` (e.g. `"62738"`)
 - **AMS certificates:** `certificateNumber` is the AMS cert number
-- **Inferred certificates** (from race results): generated IDs like `irc-inferred-ns-4a1f...` or `ty-orc-2024-0.8420`
+- **Inferred certificates** (from race results, IRC and AMS only): generated IDs like `irc-inferred-2025-1.0980` or `ty-irc-2024-0.9420`.
+  Race-derived ORC ids (`orc-inferred-…`, `ty-orc…`, `bwps-orc-…`) are no longer created and are removed at load.
 
 Each certificate carries variant flags: `nonSpinnaker`, `twoHanded`, `windwardLeeward`, `club`.
 

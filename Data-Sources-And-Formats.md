@@ -179,8 +179,9 @@ The TopYacht importer:
    - Variant tokens: `NS` → nonSpinnaker, `WL` → windwardLeeward, `DH`/`2HD`/`SH` → twoHanded
    - Underscores normalised to spaces before splitting (handles `ORC_AP`, `ORC_WL`, etc.)
 4. **Multi-page merge**: When the same race appears on multiple pages (different handicap systems),
-   results are merged into a single `Race` with multiple divisions. Only measurement system AHC
-   values (IRC, ORC, AMS) are retained as inferred certificates.
+   results are merged into a single `Race` with multiple divisions. Only IRC and AMS AHC
+   values are retained as inferred certificates (ORC divisions keep elapsed times only — see
+   [Processing Pipeline](Processing-Pipeline)).
 5. Inferred certificates carry `nonSpinnaker`, `twoHanded`, and `windwardLeeward` flags from the caption
 
 ### TopYacht ORC Group Names

@@ -53,7 +53,8 @@ Supports local file mode and HTTP API mode. For each completed race (non-null
 - Race metadata (club, series, date, handicap system, divisions)
 - Per-boat entries: sail number, name, elapsed time, `nonSpinnaker` flag
 - Certificate inference from `handicapCreatedFrom` in `calculations[]` — the handicap actually
-  used for scoring. Inferred certificates include the `nonSpinnaker` flag from the race entry.
+  used for scoring (IRC and AMS only; ORC is skipped). Inferred certificates include the
+  `nonSpinnaker` flag from the race entry.
 - Boat design from the SailSys boat API, fetched on demand per entry.
 
 Unknown boats are resolved via fuzzy matching (Jaro-Winkler, threshold configurable in
@@ -78,14 +79,19 @@ Scrape TopYacht HTML result pages from club URLs curated in `clubs.yaml`. For ea
    - `WL` → `windwardLeeward=true`
    - `DH`, `2HD`, `SH` → `twoHanded=true`
    - Underscores are normalised to spaces before splitting (handles `ORC_AP`, `ORC_WL` etc.)
-2. Only measurement systems (IRC, ORC, AMS) have their AHC values stored as inferred
-   certificates; PHS and other systems are stored for elapsed time only.
+2. Only IRC and AMS have their AHC values stored as inferred certificates; ORC, PHS and other
+   systems are stored for elapsed time only.
 3. Multi-page results (same race with different handicap systems) are merged into a single
    `Race` with multiple divisions. The merge path uses `isMeasurementHandicapSystem()` to
    filter which handicap values to keep.
 
 Inferred certificates include `nonSpinnaker`, `twoHanded`, and `windwardLeeward` flags from
 the parsed caption.
+
+ORC handicaps from race results are not kept: clubs score ORC with many different ratings
+(time on time inshore/coastal/offshore, triple number, GPH), so they are not on the certificate's
+600/GPH scale. ORC certificates come only from the ORC importers; any race-derived ORC certificates
+left by older imports are removed when the data store loads.
 
 ---
 
