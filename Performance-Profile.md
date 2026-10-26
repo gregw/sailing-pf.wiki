@@ -4,8 +4,8 @@
 
 In addition to the PF value itself, the PF analysis produces enough information to
 characterise *how* a boat is being sailed, not just how fast it is. This is captured
-as a **Performance Profile** — a set of five measures derived from the per-race residuals
-produced by the PF optimisation, presented as a radar (pentagon) chart.
+as a **Performance Profile** — a set of six measures derived from the per-race residuals
+produced by the PF optimisation, presented as a radar (hexagon) chart.
 
 The profile is a companion to the PF value, not a replacement for it. PF answers
 "how fast is this boat on average". The performance profile answers "how actively, reliably,
@@ -29,7 +29,7 @@ A positive residual means it was slower.
 
 ## Fleet-Relative Scoring
 
-All five spokes are **fleet-relative percentile scores**: each boat is ranked within
+All six spokes are **fleet-relative percentile scores**: each boat is ranked within
 the active fleet (boats with at least 3 distinct races in the last 12 months) and
 the score is the percentile rank, mapped to [0, 1]. A score of 1.0 means best in
 fleet on that spoke; 0.0 means worst.
@@ -41,7 +41,7 @@ All measures use the **last 12 months** of race data only.
 
 ---
 
-## The Five Spokes
+## The Six Spokes
 
 ### 1. Frequency
 
@@ -208,23 +208,57 @@ as more data accumulates.
 
 ---
 
+### 6. Results
+
+**What it measures:** how well the boat places in its races once every boat's time is
+corrected by its PF.
+
+In each race division, the boats are ordered by PF-corrected time (equivalently, by
+residual — the division shares one reference time), and the boat scores its finishing
+percentile:
+
+```
+placing = 1 − (boats ahead + boats tied / 2) / (boats − 1)
+```
+
+1.0 for first, 0.0 for last; a tie shares the places. The raw Results value is the
+**mean** placing over the boat's races in the last 12 months, so it does not depend on how
+often the boat races. Divisions with fewer than 3 boats with a PF are left out; a boat with
+none scores 0.
+
+A boat's mean residual is close to zero by construction — the PF is fitted to its results —
+but its placings are not. A boat that is usually at or ahead of its PF, with the odd
+disaster, places well most of the time; one that is usually a little slow, with occasional
+flyers, places poorly. Results captures that shape: how often the boat gets a good result
+for its handicap.
+
+On the October 2026 data the raw mean placing runs from about 0.32 to 0.66 (10th to 90th
+percentile, median 0.50). It is nearly uncorrelated with the other spokes (|r| ≤ 0.15), and
+a boat's placings in half its races predict the other half moderately (split-half
+r = 0.35; full-length reliability ≈ 0.5), so it carries real but noisy signal.
+
+---
+
 ## Spoke Order
 
 The polygon area multiplies each pair of adjacent spokes, so the order decides which
 measures reinforce each other. Spokes are arranged to pair measures that should:
 
 ```
-Frequency — Diversity — Consistency — Chaotic — Stability
+Frequency — Diversity — Consistency — Chaotic — Stability — Results — (Frequency)
 ```
 
 - **Frequency next to Diversity**: racing often counts for more when it is against many
   different opponents.
 - **Consistency next to Chaotic**: inconsistency counts for less when it comes only in
   disorderly races, where the rest of the fleet also strayed from its handicaps.
+- **Results next to Frequency** (wrapping round): good results count for more when they come
+  over many races. It also sits next to Stability: placing well counts for more when the
+  boat's trend is level.
 
 The flip side is that a boat weak on both spokes of a pair loses twice.
 
-(Pentagon, equally spaced at 72°.)
+(Hexagon, equally spaced at 60°.)
 
 ---
 
@@ -239,7 +273,7 @@ score    = area / area_max
          = area / ((n/2) × sin(2π/n))
 ```
 
-A perfect pentagon (all spokes = 1) gives score = 1.0. Any spoke at zero collapses the
+A perfect hexagon (all spokes = 1) gives score = 1.0. Any spoke at zero collapses the
 two adjacent triangles, so a single persistent weakness loses disproportionately more
 area than the spoke value alone would suggest. This is intentional — a single persistent
 weakness is genuinely costly in racing.
@@ -264,7 +298,7 @@ scores 0.
 
 ### Single Boat
 
-Display the radar pentagon with each spoke labelled. Show the overall score below the
+Display the radar hexagon with each spoke labelled. Show the overall score below the
 chart. Raw values (MSR, slope, correlation, etc.) are available in a tooltip or
 expandable panel for users who want to understand the derivation.
 
