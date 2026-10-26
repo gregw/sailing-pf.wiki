@@ -497,11 +497,11 @@ PF weight. Colour scale matches RF.
 
 <h4 id="col-boat-profile">Boats › Overall (Performance Profile Score)</h4>
 
-The normalised area of the performance profile pentagon — a single number in [0, 1] summarising
-how the boat compares to the active fleet across five dimensions over the last 12 months. A
+The normalised area of the performance profile hexagon — a single number in [0, 1] summarising
+how the boat compares to the active fleet across six dimensions over the last 12 months. A
 score of 1.0 would mean the boat ranks first in the fleet on every spoke simultaneously; 0.0
 means last on every spoke. In practice most boats sit between 0.1 and 0.5. Click the boat row
-to see the full pentagon chart and per-spoke details. See [Performance Profile](#chart-profile)
+to see the full hexagon chart and per-spoke details. See [Performance Profile](#chart-profile)
 for spoke definitions.
 
 Only boats with at least 3 distinct races in the last 12 months receive a profile score. Boats
@@ -612,23 +612,26 @@ higher confidence, but consistency across races matters more than sheer count.
 
 <h4 id="chart-profile">Performance Profile</h4>
 
-A pentagon radar chart showing how this boat compares to the active fleet across five
+A hexagon radar chart showing how this boat compares to the active fleet across six
 fleet-relative percentile scores, each computed from the last 12 months of race data. Each spoke
 ranges from 0 (worst in fleet) to 1 (best in fleet), where rank is relative to all boats with at
 least 3 distinct recent races. The overall score shown below the chart is the normalised polygon
-area of the pentagon (see [Boats › Overall](#col-boat-profile)).
+area of the hexagon (see [Boats › Overall](#col-boat-profile)).
 
-The five spokes, in pentagon order:
+The six spokes, in hexagon order (Frequency, Diversity, Consistency, Chaotic, Stability, Results;
+adjacent spokes reinforce each other in the area — see
+[Performance Profile](Performance-Profile#spoke-order)):
 
 | Spoke | What it measures | How it is scored |
 | --- | --- | --- |
 | **Frequency** | How much time the boat spends racing, and how broadly across the year | Percentile rank of a duration-weighted race count multiplied by a small year-spread bonus. Each distinct race contributes *(race duration / fleet-median duration)<sup>α</sup>*, where α ≈ 0.26 (a race twice as long counts 1.2× more). The total is then multiplied by *0.85 + 0.15 × min(months_active, 12) / 12*, so a boat racing in 1 month gets ≈ 0.86 and a boat racing every month gets 1.0. The bonus is deliberately small so duration-weighted race count remains the dominant contribution. Minimum 3 distinct races required to appear in the fleet ranking at all. |
-| **Consistency** | How tightly the residuals cluster around zero (with extra weight on fast surprises) | Percentile rank of the asymmetrically weighted mean squared residual across recent race entries (lower = better). Every race counts equally regardless of outlier status, so a boat with large residuals is correctly penalised even if those races were down-weighted in the PF optimiser.<br><br>*Asymmetric weighting:* negative residuals (boat *faster* than its PF predicted) are weighted 1.5× more than positive residuals (slower) of the same magnitude. A fast surprise suggests untapped potential and a genuinely inconsistent boat, whereas slow days are more often explained by gear, tactics or a single bad start.<br><br>*Discards:* similar to series scoring, a configurable number of most-divergent results are excluded before computing the mean. One additional result is dropped for every N distinct races sailed (default N = 11), so a boat with 11 recent races gets 1 discard, 22 races gets 2, and so on. This rewards boats with a long track record by forgiving occasional bad days. |
 | **Diversity** | How broadly and how often the boat races against varied opposition | Percentile rank of a variant-weighted Σ(√encounters) score. For each distinct (opponent, variant) pair encountered in recent races, the contribution is *variant_weight × √(encounters)*, with variant weights Non-spin = 0.8, Spin = 1.0, Two-handed = 1.2 (configurable). The square root damps repeats so distinct opposition still dominates, but a boat that *frequently* races a diverse field scores higher than one with the same breadth of opposition met only once or twice. The same opponent met in two different variants counts as two pairs. |
+| **Consistency** | How tightly the residuals cluster around zero (with extra weight on fast surprises) | Percentile rank of the asymmetrically weighted mean squared residual across recent race entries (lower = better). Every race counts equally regardless of outlier status, so a boat with large residuals is correctly penalised even if those races were down-weighted in the PF optimiser.<br><br>*Asymmetric weighting:* negative residuals (boat *faster* than its PF predicted) are weighted 1.5× more than positive residuals (slower) of the same magnitude. A fast surprise suggests untapped potential and a genuinely inconsistent boat, whereas slow days are more often explained by gear, tactics or a single bad start.<br><br>*Discards:* similar to series scoring, a configurable number of most-divergent results are excluded before computing the mean. One additional result is dropped for every N distinct races sailed (default N = 11), so a boat with 11 recent races gets 1 discard, 22 races gets 2, and so on. This rewards boats with a long track record by forgiving occasional bad days. |
 | **Chaotic** | Whether a boat's errors come in disorderly races (the rest of the fleet also strayed from its handicaps — excusable) or orderly ones (the rest of the fleet finished close to its handicaps — its own) — the pattern of its errors, independent of their size | Percentile rank of the orderly-race share of error: the boat's mean squared residual with each race weighted by 1 / (spread of the *other* boats in its division), divided by its plain mean squared residual (lower = better), shrunk towards the fleet median for small samples. Independent of Consistency, so a consistent boat's one blunder in an orderly race counts heavily. Boats with fewer than 5 races in divisions of 4+ boats score 0. See [Performance Profile](Performance-Profile#4-chaotic). |
 | **Stability** | Whether the boat's trend is level or declining | Percentile rank of an asymmetric slope penalty from a weighted linear regression of residuals against race date. A level trend (slope ≈ 0) incurs no penalty and ranks best. An improving trend (negative slope — boat getting faster relative to the fleet) incurs half the penalty of an equivalent declining trend. A declining trend (positive slope — boat getting slower) is penalised most heavily, since it suggests the current PF may already be stale. |
+| **Results** | How well the boat places once every boat's time is corrected by its PF | Percentile rank of the boat's mean finishing percentile on PF-corrected time in its divisions (1 = first, 0 = last, ties shared). A mean, so independent of how often the boat races. Divisions with fewer than 3 boats with a PF are left out; a boat with none scores 0. See [Performance Profile](Performance-Profile#6-results). |
 
-The polygon area formula normalises the area so that a perfect pentagon (all spokes = 1) gives
+The polygon area formula normalises the area so that a perfect hexagon (all spokes = 1) gives
 an overall score of 1.0 and a degenerate case (any spoke = 0) collapses the adjacent triangles,
 reducing the score.
 
@@ -840,6 +843,34 @@ The design is a nonsense one (e.g. "yacht" or "d1") and is treated as if there w
 
 The design includes a "custom" or "modified" in the name, so no attempt is made to assign a
 design RF.
+
+<h4 id="col-design-profile">Designs › DP (Design Profile Score)</h4>
+
+The normalised area of the design profile hexagon — a single number in [0, 1] summarising how well
+established and well measured the design is in the results, compared with the other designs, over
+the last 12 months. Only designs with at least 3 active boats (each with 3 or more races in the last
+12 months; boats ticked modified are left out) get a design profile. Click the design row to see
+the chart; hover over a design elsewhere (the Design column on the boats page, the design
+comparison page, the calculator in design mode) for a popup. See
+[Design Profile](#chart-design-profile) for the spokes.
+
+<h4 id="chart-design-profile">Design Profile</h4>
+
+A hexagon radar chart of six percentile scores, ranked among designs with at least 3 active boats.
+In hexagon order (adjacent spokes reinforce each other in the area: many boats count for more
+spread over many clubs, good placings count for more over many races, and boats sailing to their
+rating count for more when it is measured):
+
+| Spoke | What it measures |
+| --- | --- |
+| **Quantity** | Active boats of the design. |
+| **Ubiquity** | The effective number of clubs: 1 / Σ (share of the boats at each club)². Ten boats at one club scores 1; ten boats spread evenly over five clubs scores 5. Unlike clubs ÷ boats, a single boat is not rewarded. |
+| **Frequency** | Races per active boat. |
+| **Results** | The boats' average finishing place on PF-corrected time (each boat's mean placing percentile, as for a boat's [Results](#chart-profile) spoke, averaged over the design's active boats). Each boat's PF is fitted to its own results, so designs cluster near 0.5; a design scores well when its boats usually sail at or ahead of their PFs. |
+| **Consistency** | How little the boats' PFs differ from the design RF: the root mean square of log(PF / design RF), each boat in the variant it raced most (lower = better). Measured against the design RF, not each boat's own: a boat without a certificate gets its RF from its own results, so its PF matches its RF by construction. |
+| **Certified** | Share of the active boats with a measurement certificate (IRC, ORC or AMS) from the last 3 years: the design RF rests on measurement rather than only on race results. |
+
+The score below the chart is the normalised polygon area, and the count of active boats.
 
 <h4 id="col-design-boats">Designs › Boats</h4>
 
