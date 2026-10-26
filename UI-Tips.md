@@ -858,8 +858,8 @@ comparison page, the calculator in design mode) for a popup. See
 
 A hexagon radar chart of six percentile scores, ranked among designs with at least 3 active boats.
 In hexagon order (adjacent spokes reinforce each other in the area: many boats count for more
-spread over many clubs, good placings count for more over many races, and boats sailing to their
-rating count for more when it is measured):
+spread over many clubs, good placings count for more over many races, and a modern design counts
+for more with many boats):
 
 | Spoke | What it measures |
 | --- | --- |
@@ -868,7 +868,7 @@ rating count for more when it is measured):
 | **Frequency** | Races per active boat. |
 | **Results** | The boats' average finishing place on PF-corrected time (each boat's mean placing percentile, as for a boat's [Results](#chart-profile) spoke, averaged over the design's active boats). Each boat's PF is fitted to its own results, so designs cluster near 0.5; a design scores well when its boats usually sail at or ahead of their PFs. |
 | **Consistency** | How little the boats' PFs differ from the design RF: the root mean square of log(PF / design RF), each boat in the variant it raced most (lower = better). Measured against the design RF, not each boat's own: a boat without a certificate gets its RF from its own results, so its PF matches its RF by construction. |
-| **Certified** | Share of the active boats with a measurement certificate (IRC, ORC or AMS) from the last 3 years: the design RF rests on measurement rather than only on race results. |
+| **Modern** | The design year: newer scores higher, so all else being equal a newer design ranks above an older one. The year is the one set on the design edit form, or else the median ORC certificate age date of the design's boats (each boat's latest ORC certificate; for a production design this is usually the series year, so most boats agree). A design with no year scores 0.5. |
 
 The score below the chart is the normalised polygon area, and the count of active boats.
 
