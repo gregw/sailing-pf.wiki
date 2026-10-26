@@ -859,7 +859,7 @@ design has neither. Used by the design profile's Modern spoke.
 The normalised area of the design profile hexagon — a single number in [0, 1] summarising how well
 established and well measured the design is in the results, compared with the other designs, over
 the last 24 months. Only designs with at least 3 active boats (each with 3 or more races in the last
-24 months; boats ticked modified are left out) get a design profile. Click the design row to see
+24 months; boats ticked modified count too) get a design profile. Click the design row to see
 the chart; hover over a design elsewhere (the Design column on the boats page, the design
 comparison page, the calculator in design mode) for a popup. See
 [Design Profile](#chart-design-profile) for the spokes.
@@ -877,7 +877,7 @@ for more with many boats):
 | **Ubiquity** | The effective number of clubs: 1 / Σ (share of the boats at each club)². Ten boats at one club scores 1; ten boats spread evenly over five clubs scores 5. Unlike clubs ÷ boats, a single boat is not rewarded. |
 | **Frequency** | Races per active boat. |
 | **Results** | The boats' average finishing place on PF-corrected time (each boat's mean placing percentile, as for a boat's [Results](#chart-profile) spoke, averaged over the design's active boats). Each boat's PF is fitted to its own results, so designs cluster near 0.5; a design scores well when its boats usually sail at or ahead of their PFs. |
-| **Consistency** | How little the boats' PFs differ from the design RF: the root mean square of log(PF / design RF), each boat in the variant it raced most (lower = better). Measured against the design RF, not each boat's own: a boat without a certificate gets its RF from its own results, so its PF matches its RF by construction. |
+| **Consistency** | How little the boats' PFs differ from the design RF: the root mean square of log(PF / design RF), each boat in the variant it raced most (lower = better). Measured against the design RF, not each boat's own: a boat without a certificate gets its RF from its own results, so its PF matches its RF by construction. Boats ticked modified count too, so a class with many boats modified far from its rating scores lower. |
 | **Modern** | The design year: newer scores higher, so all else being equal a newer design ranks above an older one. The year is the one set on the design edit form, or else the median ORC certificate age date of the design's boats (each boat's latest ORC certificate; for a production design this is usually the series year, so most boats agree). A design with no year scores 0.5. |
 
 The score below the chart is the normalised polygon area, and the count of active boats.
