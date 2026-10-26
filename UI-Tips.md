@@ -844,6 +844,13 @@ The design is a nonsense one (e.g. "yacht" or "d1") and is treated as if there w
 The design includes a "custom" or "modified" in the name, so no attempt is made to assign a
 design RF.
 
+<h4 id="col-design-year">Designs › Year</h4>
+
+The design year — the year the design first came out. It is the year set on the design edit form,
+or else the median ORC certificate age date of the design's boats (for a production design this is
+usually the series year, so most boats agree). Hover over the year to see which. Blank when the
+design has neither. Used by the design profile's Modern spoke.
+
 <h4 id="col-design-profile">Designs › DP (Design Profile Score)</h4>
 
 The normalised area of the design profile hexagon — a single number in [0, 1] summarising how well
