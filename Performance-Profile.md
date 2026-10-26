@@ -144,7 +144,7 @@ descriptor of performance.
 
 ---
 
-### 4. Chaotic
+### 4. NonChaotic
 
 **What it measures:** whether a boat's performance variations occur in **disorderly** races
 (excusable — the rest of the fleet also strayed from its handicaps, so the conditions explain
@@ -180,7 +180,7 @@ below 1.)
 A race counts only if at least 3 other boats in its division have residuals; boats with fewer
 than 5 such races receive a score of 0.
 
-**Interpretation:** a high Chaotic score does not mean the boat is fast or consistent; it
+**Interpretation:** a high NonChaotic score does not mean the boat is fast or consistent; it
 means that when the boat underperforms, there is usually a fleet-wide reason. Combined with
 high Consistency this is the ideal — the boat is reliable, and its rare off days happen in
 universally difficult races.
@@ -245,12 +245,12 @@ The polygon area multiplies each pair of adjacent spokes, so the order decides w
 measures reinforce each other. Spokes are arranged to pair measures that should:
 
 ```
-Frequency — Diversity — Consistency — Chaotic — Stability — Results — (Frequency)
+Frequency — Diversity — Consistency — NonChaotic — Stability — Results — (Frequency)
 ```
 
 - **Frequency next to Diversity**: racing often counts for more when it is against many
   different opponents.
-- **Consistency next to Chaotic**: inconsistency counts for less when it comes only in
+- **Consistency next to NonChaotic**: inconsistency counts for less when it comes only in
   disorderly races, where the rest of the fleet also strayed from its handicaps.
 - **Results next to Frequency** (wrapping round): good results count for more when they come
   over many races. It also sits next to Stability: placing well counts for more when the
@@ -288,7 +288,7 @@ primary insight; the number is a convenience summary for sorting and comparison.
 A boat must have at least **3 distinct races** in the last 12 months to appear in the
 fleet ranking at all. Below this threshold no spoke scores are shown.
 
-The Chaotic spoke additionally requires **5 races in divisions with at least 3 other
+The NonChaotic spoke additionally requires **5 races in divisions with at least 3 other
 boats** (so the rest of the fleet's spread can be measured without the boat); below this it
 scores 0.
 
