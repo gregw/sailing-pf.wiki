@@ -238,7 +238,7 @@ Two flags in `design.yaml`, set from the design and boat edit panels:
 - **Modified** (`modifiedBoats:`, sail number + name) — the boat is modified from its design. It
   keeps its own RF, is not pulled toward the design RF, does not count toward the design RF
   (or a one-design class RF), and is left out of the design's dots on the design comparison
-  page. This replaces creating a separate "… modified" design for such a boat.
+  page unless "Include modified boats" is ticked there. This replaces creating a separate "… modified" design for such a boat.
 
 "… Modified" designs are folded automatically: a boat whose design id contains `modified` is
 moved to the base design — named by the design's name without "Modified" ("Farr 40 Modified" →
