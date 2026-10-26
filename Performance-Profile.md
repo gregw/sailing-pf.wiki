@@ -210,12 +210,19 @@ as more data accumulates.
 
 ## Spoke Order
 
-Spokes are arranged on the pentagon to place conceptually unrelated measures adjacent
-to each other, which prevents correlated measures from inflating the visible area:
+The polygon area multiplies each pair of adjacent spokes, so the order decides which
+measures reinforce each other. Spokes are arranged to pair measures that should:
 
 ```
-Frequency — Consistency — Diversity — Chaotic — Stability
+Frequency — Diversity — Consistency — Chaotic — Stability
 ```
+
+- **Frequency next to Diversity**: racing often counts for more when it is against many
+  different opponents.
+- **Consistency next to Chaotic**: inconsistency counts for less when it comes only in
+  disorderly races, where the rest of the fleet also strayed from its handicaps.
+
+The flip side is that a boat weak on both spokes of a pair loses twice.
 
 (Pentagon, equally spaced at 72°.)
 
