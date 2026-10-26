@@ -89,10 +89,13 @@ without network calls.
 Unknown boats are resolved by fuzzy name matching (Jaro-Winkler similarity) or created as new
 records. The SailSys boat API is called on demand for design information.
 
-<h3 id="task-orc">Task: Import ORC Certificates</h3>
+<h3 id="task-orc-api">Task: Import ORC Certificates (API)</h3>
+<a id="task-orc"></a>
 
-Downloads the ORC Australian certificate feed from `data.orc.org`. For each certificate, fetches
-the detail page to extract GPH and converts to TCF via `600/GPH`. Detects non-spinnaker (NS),
+Downloads the ORC Australian certificate list from the ORC API (`sas.orc.org`); needs an API key in
+`config/orc-api-key` or the `ORC_API_KEY` environment variable. For each new certificate, fetches its
+data to extract GPH and converts to TCF via `600/GPH`, and keeps the certificate's age date (the
+design year). Detects non-spinnaker (NS),
 double-handed (DH), and club variants from the `CertType` and `FamilyName` fields. Creates or
 updates Boat, Design, and Certificate records. Idempotent: re-running does not duplicate records.
 
@@ -855,8 +858,8 @@ design has neither. Used by the design profile's Modern spoke.
 
 The normalised area of the design profile hexagon — a single number in [0, 1] summarising how well
 established and well measured the design is in the results, compared with the other designs, over
-the last 12 months. Only designs with at least 3 active boats (each with 3 or more races in the last
-12 months; boats ticked modified are left out) get a design profile. Click the design row to see
+the last 24 months. Only designs with at least 3 active boats (each with 3 or more races in the last
+24 months; boats ticked modified are left out) get a design profile. Click the design row to see
 the chart; hover over a design elsewhere (the Design column on the boats page, the design
 comparison page, the calculator in design mode) for a popup. See
 [Design Profile](#chart-design-profile) for the spokes.

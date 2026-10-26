@@ -18,7 +18,7 @@ Six importers collect data from four source systems:
 - `TopYachtImporter` — scrapes TopYacht HTML result pages from a curated list of club URLs (maintained in `clubs.yaml`). Parses group captions to detect handicap system and variant flags (e.g. "Div 1 ORC NS WL results" → system=ORC, nonSpinnaker=true, windwardLeeward=true). Merges multi-page results (same race, different handicap systems) into a single race. Discovery of new TopYacht result pages is an ongoing activity.
 
 ### ORC Certificates
-- `OrcImporter` — fetches the ORC Australian certificate XML feed from `data.orc.org`. For each certificate, fetches the detail page to extract GPH (converted to TCF via `600/GPH`). Detects non-spinnaker (NS), double-handed (DH), and club certificate variants from `CertType` and `FamilyName` fields.
+- `OrcApiImporter` — fetches the ORC Australian certificate list from the ORC API (`sas.orc.org`, needs an API key). For each certificate, fetches its data to extract GPH (converted to TCF via `600/GPH`). Detects non-spinnaker (NS), double-handed (DH), and club certificate variants from `CertType` and `FamilyName` fields.
 
 ### AMS Certificates
 - `AmsImporter` — scrapes AMS certificate listings from raceyachts.org. Includes non-spinnaker and two-handed variants.

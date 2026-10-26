@@ -11,15 +11,16 @@ This document describes the full processing pipeline for the Australian Yacht Ra
 All steps in Phase 1 are implemented and operational. They are run via the admin webapp's
 import management page or via scheduled runs configured in `admin.yaml`.
 
-### Step 1: Import ORC Certificate Data (`OrcImporter`)
+### Step 1: Import ORC Certificate Data (`OrcApiImporter`)
 
-Fetch the ORC Australian certificate list from:
+Fetch the ORC Australian certificate list from the ORC API (sas.orc.org; needs an API key):
 ```
-https://data.orc.org/public/WPub.dll?action=activecerts&CountryId=AUS
+GET https://sas.orc.org/api/{key}/activecerts?CountryId=AUS
 ```
 
-For each certificate, fetch the full certificate detail page using `dxtID`. Parse GPH from the
-HTML (regex on `filecode="GPH"`) and convert to TCF via `600 / GPH`. Detect certificate variant
+For each new certificate (by `dxtID`), fetch its data by `RefNo` and convert its GPH to TCF via
+`600 / GPH`; the list's `Age` is kept as the certificate's `ageYear` (and added to certificates
+already imported without one). Detect certificate variant
 from `CertType` and `FamilyName` fields:
 
 | CertType | FamilyName | Flags set |

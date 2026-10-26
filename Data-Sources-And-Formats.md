@@ -206,11 +206,14 @@ Similarly for AMS (`AMS NS`, `AMS 2HD`) and IRC (`IRC_SH` → twoHanded).
 
 ## ORC Certificate Data
 
-**URL:** `https://data.orc.org/public/WPub.dll?action=activecerts&CountryId=AUS`
+**List:** `GET https://sas.orc.org/api/{key}/activecerts?CountryId=AUS` (JSON, rows in `data.rows`)
 
-Freely accessible XML feed — no terms of use, no login, no disclaimer. ORC's open-data policy is deliberate and consistent with their transparent algorithm philosophy.
+**Per certificate:** `GET https://sas.orc.org/api/{key}/DownBoatRMS_byrefno?RefNo={RefNo}&ext=json`
+(GPH in `rms[0].GPH`). See the [ORC API docs](https://sas.orc.org/api-docs.php).
 
-**Full certificate:** `https://data.orc.org/public/WPub.dll/CC/{dxtID}`
+The API needs a key, read from the `ORC_API_KEY` environment variable or `config/orc-api-key`
+(gitignored); it is part of the URL path, so request URLs are never logged. (The importer replaced
+one for the legacy WPub.dll XML feed at `data.orc.org`, which stops serving on 31 January 2027.)
 
 ### Certificate List Fields
 
@@ -224,6 +227,7 @@ Freely accessible XML feed — no terms of use, no login, no disclaimer. ORC's o
 | `CertType` | Certificate subtype (see below) |
 | `Expiry` | Certificate expiry date |
 | `IsOd` | One-design flag |
+| `Age` | Age date year — for a production design usually the series year; kept as the certificate's `ageYear` and used for the design year |
 | `Class` | Design name — clean, authoritative, consistent |
 | `CertName` | Certificate name (e.g. "Club", "International") |
 | `FamilyName` | Certificate family (ORC Standard / Double Handed / Non Spinnaker) |
@@ -239,7 +243,7 @@ Freely accessible XML feed — no terms of use, no login, no disclaimer. ORC's o
 - 11 = NS Club
 
 **International vs Club:** CertTypes 1, 2, 8, 10 are international; all others are club.
-The `OrcImporter` uses `INTL_CERT_TYPES = Set.of("1", "2", "8", "10")` and sets `club=true`
+The `OrcApiImporter` (via `OrcCertRow`) uses `INTL_CERT_TYPES = Set.of("1", "2", "8", "10")` and sets `club=true`
 for certificates not in this set.
 
 ### Value for the Project
@@ -323,7 +327,7 @@ All certificate records carry boolean variant flags, populated by the importer t
 
 | Flag | Meaning | Set by |
 |---|---|---|
-| `nonSpinnaker` | NS certificate | OrcImporter (CertType 10/11, FamilyName), TopYacht caption (NS), SailSys race entry flag |
-| `twoHanded` | DH/SH/2HD certificate | OrcImporter (CertType 8/9), TopYacht caption (DH/2HD/SH), SailSys IRC SH |
+| `nonSpinnaker` | NS certificate | OrcApiImporter (CertType 10/11, FamilyName), TopYacht caption (NS), SailSys race entry flag |
+| `twoHanded` | DH/SH/2HD certificate | OrcApiImporter (CertType 8/9), TopYacht caption (DH/2HD/SH), SailSys IRC SH |
 | `windwardLeeward` | WL course-specific cert | TopYacht caption (WL) |
-| `club` | Club-level cert (not international) | OrcImporter (CertType not in 1,2,8,10) |
+| `club` | Club-level cert (not international) | OrcApiImporter (CertType not in 1,2,8,10) |

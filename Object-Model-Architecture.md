@@ -159,7 +159,7 @@ Analysis and optimisation logic lives in dedicated service classes, not in entit
 - `SailSysBoatImporter` — imports boats and IRC certificates from SailSys boat API/files
 - `SailSysRaceImporter` — imports races, divisions, finishers from SailSys race API/files
 - `TopYachtImporter` — scrapes TopYacht HTML; handles multi-page merge, caption-based variant detection
-- `OrcImporter` — fetches ORC certificate feed XML; creates certificates with variant flags
+- `OrcApiImporter` — fetches the ORC certificate list from the ORC API; creates certificates with variant flags
 - `AmsImporter` — scrapes AMS certificate listings from raceyachts.org
 - `BwpsImporter` — imports BWPS (CYCA) race results
 
