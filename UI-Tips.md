@@ -200,8 +200,11 @@ The regularisation strength λ controls how strongly each boat's PF is pulled to
 Reference Factor. The per-boat pull is weighted by that boat's RF confidence weight, so
 well-certificated boats are anchored more tightly than those relying on propagated factors.
 
-- λ = 0 — pure race-data optimisation; PF values float freely. Only useful if all boats have
-  strong RF anchors, otherwise the solution is unidentified up to a global scale factor.
+- λ = 0 — pure race-data optimisation; PF values float freely. The race results only fix
+  each boat's PF relative to the others (scaling every PF and every par time together fits
+  the results equally well), so without λ the solution is unidentified up to a global scale.
+  Any λ > 0 fixes that scale: the fleet as a whole sits on the RF (IRC) scale, while each boat
+  can still move from its RF as far as its results justify.
 - λ = 10 (typical default) — moderate anchor; PF can deviate from RF but is pulled back.
 - Higher λ — stronger trust in certificates over race results. Increase if PF values drift far
   from certificates for well-certificated boats.
@@ -270,6 +273,27 @@ split deliberately (an alias or design override with dates) than chased by a sho
 Only each boat's own PF update and its PF confidence are decayed — not the division par times
 (T₀), since each boat's decay depends on its own latest race. Decay also means fewer *effective*
 results per boat, so PFs carry slightly more noise. **0** turns age decay off.
+
+<h4 id="config-pf-cross-variant">Variant Ratio Pull</h4>
+
+Pulls the gap between a boat's spin, non-spin and two-handed PFs toward the gap between its own
+RFs in those variants. Only the gap is held, not the level: a boat that sails 3% better than its
+certificate keeps that in every variant. It stops a variant with a few unusual results (e.g. a
+season of non-spin twilights) drifting away from the boat's other variants. 0 = off. Suggested 2.
+
+<h4 id="config-pf-graph-cross-variant">Fleet Variant Pull</h4>
+
+Pulls each of a boat's variant PFs toward the fleet-wide conversion from its other variants (the
+typical spin to non-spin ratio from the conversion graph), whatever the boat's own RFs say. A mild
+always-on prior. 0 = off. Default 0.25.
+
+<h4 id="config-pf-variant-order">Variant Order Pull</h4>
+
+One-sided: acts only when a boat's non-spin or two-handed PF comes out **above** its spin PF and
+the boat has raced both variants, pulling the pair back toward the boat's RF gap between them (or
+together, if it has no RF in one of them). Boats already in order are untouched, so it fixes the
+inversions the ratio pull leaves without moving anyone else. No-spinnaker designs are exempt for
+spin/non-spin. 0 = off. Suggested 8.
 
 <h4 id="config-pf-outer-convergence">Outer Convergence Threshold</h4>
 
